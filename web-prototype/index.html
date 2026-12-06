@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeni Nesil Masaüstü OS Tasarımı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            user-select: none;
+        }
+
+        /* Masaüstü Arka Planları */
+        .wallpaper-dark {
+            background: radial-gradient(circle at 20% 50%, #0d2b5b 0%, #061329 45%, #020813 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Koyu zemin için soyut 3D dalga efekti */
+        .wallpaper-dark::before {
+            content: '';
+            position: absolute;
+            width: 140%;
+            height: 140%;
+            top: -20%;
+            left: -20%;
+            background: 
+                radial-gradient(ellipse at 30% 55%, rgba(37, 99, 235, 0.35) 0%, transparent 50%),
+                radial-gradient(ellipse at 75% 40%, rgba(56, 189, 248, 0.25) 0%, transparent 45%),
+                conic-gradient(from 210deg at 45% 50%, transparent 0deg, rgba(29, 78, 216, 0.28) 90deg, transparent 180deg);
+            filter: blur(45px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Açık Zemin (Beyaz/Gümüş Akışkan Dalga) */
+        .wallpaper-light {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wallpaper-light::before {
+            content: '';
+            position: absolute;
+            width: 140%;
+            height: 140%;
+            top: -20%;
+            left: -20%;
+            background: 
+                radial-gradient(ellipse at 25% 50%, rgba(147, 197, 253, 0.55) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 35%, rgba(196, 181, 253, 0.45) 0%, transparent 50%);
+            filter: blur(40px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Cam Efektleri (Glassmorphism) */
+        .glass-dark {
+            background: rgba(11, 16, 27, 0.78);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        .glass-dock {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-dock-light {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        /* AI Buton Animasyonu */
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 15px rgba(59, 130, 246, 0.6), 0 0 30px rgba(139, 92, 246, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 24px rgba(56, 189, 248, 0.9), 0 0 42px rgba(99, 102, 241, 0.5);
+            }
+        }
+
+        .ai-orb-btn {
+            animation: pulse-glow 3s infinite ease-in-out;
+        }
+
+        /* AI Robot Yüzen Animasyon */
+        @keyframes float-bot {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .bot-float {
+            animation: float-bot 4s ease-in-out infinite;
+        }
+
+        /* Özel Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Pencere Geçiş Animasyonları */
+        .window-transition {
+            transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .window-hidden {
+            opacity: 0;
+            transform: scale(0.95) translateY(12px);
+            pointer-events: none;
+        }
+        .window-minimized {
+            opacity: 0;
+            transform: scale(0.75) translateY(140px);
+            pointer-events: none;
+        }
+        .window-visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body id="desktop-body" class="wallpaper-dark h-screen w-screen overflow-hidden relative transition-colors duration-500" onclick="hideTaskbarContextMenu()">
+    <!-- Arka Plan Dalga SVG -->
+    <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-60" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M-120 620C180 420 450 770 810 530C1170 290 1380 570 1640 410" stroke="url(#waveGrad1)" stroke-width="28" stroke-linecap="round"/>
+        <path d="M-150 540C150 340 420 690 780 450C1140 210 1350 490 1610 330" stroke="url(#waveGrad2)" stroke-width="24" stroke-linecap="round"/>
+        <path d="M-180 460C120 260 390 610 750 370C1110 130 1320 410 1580 250" stroke="url(#waveGrad3)" stroke-width="22" stroke-linecap="round"/>
+        <defs>
+            <linearGradient id="waveGrad1" x1="0" y1="450" x2="1440" y2="350" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.15"/>
+                <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.1"/>
+            </linearGradient>
+            <linearGradient id="waveGrad2" x1="0" y1="550" x2="1440" y2="450" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0284c7" stop-opacity="0.1"/>
+                <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#1e40af" stop-opacity="0.1"/>
+            </linearGradient>
+            <linearGradient id="waveGrad3" x1="0" y1="400" x2="1440" y2="300" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.05"/>
+                <stop offset="50%" stop-color="#93c5fd" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#2563eb" stop-opacity="0.05"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <!-- =====================================================================
+         1. ÜST BAR: ORTADA YÜZEN ARAMA ÇUBUĞU
+    ====================================================================== -->
+    <header class="relative z-30 w-full pt-3 px-6 flex items-center justify-center">
+        <!-- Üst Orta: Yüzen Arama Çubuğu (Tam Ortalanmış) -->
+        <div id="top-search-bar" class="flex items-center justify-between w-[90vw] max-w-md px-4 py-2 rounded-full glass-dock transition-all duration-300 focus-within:ring-2 focus-within:ring-blue-500/60">
+            <div class="flex items-center gap-3 w-full">
+                <i data-lucide="search" id="search-icon" class="w-4 h-4 text-slate-300 shrink-0"></i>
+                <input type="text" id="global-search-input" 
+                    placeholder="Aramak için buraya yazın..." 
+                    onkeydown="handleTopSearch(event)"
+                    class="bg-transparent border-none outline-none text-xs sm:text-sm w-full text-white placeholder-slate-400">
+            </div>
+            <button onclick="openApp('ai-assistant-modal')" title="AI ile Ara" class="ml-2 w-6 h-6 rounded-full bg-blue-500/20 hover:bg-blue-500/40 flex items-center justify-center text-blue-400 transition shrink-0">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         3. MASAÜSTÜ ÇALIŞMA ALANI & UYGULAMA PENCERELERİ
+    ====================================================================== -->
+    <main class="relative z-10 w-full h-[calc(100vh-130px)] flex items-center justify-center px-4">
+        
+        <!-- Masaüstü Kısayol İkonları -->
+        <div class="fixed left-6 top-20 flex flex-col gap-4 z-10">
+            <button onclick="openApp('files-window')" class="group flex flex-col items-center gap-1.5 w-20 p-2 rounded-xl hover:bg-white/10 transition">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition">
+                    <i data-lucide="folder" class="w-6 h-6 text-white fill-white/20"></i>
+                </div>
+                <span class="desktop-icon-label text-[11px] font-medium text-white drop-shadow">Dosyalarım</span>
+            </button>
+
+            <button onclick="openApp('ai-assistant-modal')" class="group flex flex-col items-center gap-1.5 w-20 p-2 rounded-xl hover:bg-white/10 transition">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-400 flex items-center justify-center shadow-lg group-hover:scale-105 transition">
+                    <i data-lucide="bot" class="w-6 h-6 text-white"></i>
+                </div>
+                <span class="desktop-icon-label text-[11px] font-medium text-white drop-shadow">AI Asistan</span>
+            </button>
+
+            <button onclick="openApp('browser-window')" class="group flex flex-col items-center gap-1.5 w-20 p-2 rounded-xl hover:bg-white/10 transition">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 to-teal-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition">
+                    <i data-lucide="globe" class="w-6 h-6 text-white"></i>
+                </div>
+                <span class="desktop-icon-label text-[11px] font-medium text-white drop-shadow">Tarayıcı</span>
+            </button>
+
+            <button onclick="openApp('notes-window')" class="group flex flex-col items-center gap-1.5 w-20 p-2 rounded-xl hover:bg-white/10 transition">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg group-hover:scale-105 transition">
+                    <i data-lucide="sticky-note" class="w-6 h-6 text-white"></i>
+                </div>
+                <span class="desktop-icon-label text-[11px] font-medium text-white drop-shadow">Notlar</span>
+            </button>
+        </div>
+
+        <!-- PENCERE 1: DOSYA YÖNETİCİSİ PENCERESİ (Masaüstü.jpg'deki Modern Koyu Tema Tasarımı) -->
+        <div id="files-window" onmousedown="focusApp('files-window')" class="app-window window-transition window-visible fixed w-[94vw] max-w-4xl h-[510px] rounded-2xl glass-dark text-slate-200 flex overflow-hidden shadow-2xl z-20">
+            
+            <!-- Sol Kenar Çubuğu -->
+            <div class="w-52 bg-black/25 border-r border-white/5 p-4 flex flex-col justify-between hidden sm:flex">
+                <div>
+                    <div class="flex items-center gap-3 px-2 mb-5">
+                        <i data-lucide="menu" class="w-4 h-4 text-slate-400"></i>
+                        <span class="font-semibold text-sm text-white">Dosyalar</span>
+                    </div>
+
+                    <nav class="space-y-1 text-xs">
+                        <a href="#" onclick="return false" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-white/10 text-white font-medium border-l-2 border-blue-500">
+                            <i data-lucide="home" class="w-4 h-4 text-amber-400"></i>
+                            <span>Ana Sayfa</span>
+                        </a>
+                        <a href="#" onclick="showToast('Bulut sürücüsü senkronize edildi')" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition">
+                            <i data-lucide="cloud" class="w-4 h-4 text-sky-400"></i>
+                            <span>OneDrive</span>
+                        </a>
+                    </nav>
+
+                    <div class="mt-5 pt-4 border-t border-white/5 space-y-1 text-xs">
+                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg text-slate-300 hover:bg-white/5 cursor-pointer">
+                            <div class="flex items-center gap-2.5"><i data-lucide="monitor" class="w-3.5 h-3.5 text-sky-400"></i> Masaüstü</div>
+                            <i data-lucide="pin" class="w-3 h-3 text-slate-500"></i>
+                        </div>
+                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg text-slate-300 hover:bg-white/5 cursor-pointer">
+                            <div class="flex items-center gap-2.5"><i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-400"></i> Belgeler</div>
+                            <i data-lucide="pin" class="w-3 h-3 text-slate-500"></i>
+                        </div>
+                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg text-slate-300 hover:bg-white/5 cursor-pointer">
+                            <div class="flex items-center gap-2.5"><i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i> İndirilenler</div>
+                            <i data-lucide="pin" class="w-3 h-3 text-slate-500"></i>
+                        </div>
+                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg text-slate-300 hover:bg-white/5 cursor-pointer">
+                            <div class="flex items-center gap-2.5"><i data-lucide="music" class="w-3.5 h-3.5 text-rose-400"></i> Müzik</div>
+                            <i data-lucide="pin" class="w-3 h-3 text-slate-500"></i>
+                        </div>
+                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg text-slate-300 hover:bg-white/5 cursor-pointer">
+                            <div class="flex items-center gap-2.5"><i data-lucide="image" class="w-3.5 h-3.5 text-blue-400"></i> Resimler</div>
+                            <i data-lucide="pin" class="w-3 h-3 text-slate-500"></i>
+                        </div>
+                    </div>
+
+                    <!-- Etiketler -->
+                    <div class="mt-5 pt-4 border-t border-white/5 space-y-1.5 text-xs px-3">
+                        <div class="flex items-center gap-2.5 text-slate-400"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> İş Projeleri</div>
+                        <div class="flex items-center gap-2.5 text-slate-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Kişisel</div>
+                        <div class="flex items-center gap-2.5 text-slate-400"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Tasarımlar</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Ana İçerik -->
+            <div class="flex-1 flex flex-col bg-[#0b101b]/60">
+                <!-- Üst Pencere Çubuğu -->
+                <div class="h-12 border-b border-white/5 px-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3 text-slate-400">
+                        <button class="hover:text-white"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+                        <button class="hover:text-white"><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                        <button class="hover:text-white"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i></button>
+                        <div class="flex items-center gap-1.5 text-xs bg-white/5 px-3 py-1 rounded-md text-slate-300 ml-2">
+                            <i data-lucide="home" class="w-3.5 h-3.5 text-amber-400"></i>
+                            <span>&gt;</span>
+                            <span>Ana Sayfa</span>
+                        </div>
+                    </div>
+
+                    <!-- Pencere Kontrol Düğmeleri -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="minimizeApp('files-window')" class="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition" title="Simge Durumuna Küçült">
+                            <i data-lucide="minus" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="showToast('Tam ekran modu')" class="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition" title="Ekranı Kapla">
+                            <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="closeApp('files-window')" class="w-7 h-7 rounded-lg hover:bg-rose-500/80 flex items-center justify-center text-slate-400 hover:text-white transition" title="Kapat">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Klasör İçeriği -->
+                <div class="p-5 overflow-y-auto flex-1 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xl font-bold text-white">Ana Sayfa</h2>
+                        <div class="flex items-center gap-3 text-slate-400">
+                            <i data-lucide="plus-circle" class="w-4 h-4 hover:text-white cursor-pointer"></i>
+                            <i data-lucide="scissors" class="w-4 h-4 hover:text-white cursor-pointer"></i>
+                            <i data-lucide="copy" class="w-4 h-4 hover:text-white cursor-pointer"></i>
+                            <i data-lucide="trash-2" class="w-4 h-4 hover:text-rose-400 cursor-pointer"></i>
+                        </div>
+                    </div>
+
+                    <!-- Hızlı Erişim Kartı -->
+                    <div class="bg-black/30 border border-white/5 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-medium text-slate-300 flex items-center gap-1.5">
+                                <i data-lucide="pin" class="w-3.5 h-3.5 text-slate-400"></i> Hızlı Erişim
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 text-center">
+                            <div onclick="showToast('Masaüstü klasörü açıldı')" class="p-2.5 rounded-xl hover:bg-white/5 cursor-pointer transition group">
+                                <div class="w-10 h-9 mx-auto mb-1.5 rounded-lg bg-gradient-to-b from-sky-400 to-blue-600 flex items-center justify-center shadow group-hover:scale-105 transition">
+                                    <i data-lucide="monitor" class="w-5 h-5 text-white"></i>
+                                </div>
+                                <div class="text-xs font-medium text-white">Masaüstü</div>
+                                <div class="text-[10px] text-slate-500">9 öğe</div>
+                            </div>
+                            <div onclick="showToast('Belgeler klasörü açıldı')" class="p-2.5 rounded-xl hover:bg-white/5 cursor-pointer transition group">
+                                <div class="w-10 h-9 mx-auto mb-1.5 rounded-lg bg-gradient-to-b from-slate-300 to-slate-500 flex items-center justify-center shadow group-hover:scale-105 transition">
+                                    <i data-lucide="file-text" class="w-5 h-5 text-slate-900"></i>
+                                </div>
+                                <div class="text-xs font-medium text-white">Belgeler</div>
+                                <div class="text-[10px] text-slate-500">14 öğe</div>
+                            </div>
+                            <div onclick="showToast('İndirilenler klasörü açıldı')" class="p-2.5 rounded-xl hover:bg-white/5 cursor-pointer transition group">
+                                <div class="w-10 h-9 mx-auto mb-1.5 rounded-lg bg-gradient-to-b from-emerald-400 to-teal-600 flex items-center justify-center shadow group-hover:scale-105 transition">
+                                    <i data-lucide="download" class="w-5 h-5 text-white"></i>
+                                </div>
+                                <div class="text-xs font-medium text-white">İndirilenler</div>
+                                <div class="text-[10px] text-slate-500">6 öğe</div>
+                            </div>
+                            <div onclick="showToast('Müzik klasörü açıldı')" class="p-2.5 rounded-xl hover:bg-white/5 cursor-pointer transition group">
+                                <div class="w-10 h-9 mx-auto mb-1.5 rounded-lg bg-gradient-to-b from-orange-400 to-rose-500 flex items-center justify-center shadow group-hover:scale-105 transition">
+                                    <i data-lucide="music" class="w-5 h-5 text-white"></i>
+                                </div>
+                                <div class="text-xs font-medium text-white">Müzik</div>
+                                <div class="text-[10px] text-slate-500">24 öğe</div>
+                            </div>
+                            <div onclick="showToast('Resimler klasörü açıldı')" class="p-2.5 rounded-xl hover:bg-white/5 cursor-pointer transition group">
+                                <div class="w-10 h-9 mx-auto mb-1.5 rounded-lg bg-gradient-to-b from-blue-400 to-indigo-600 flex items-center justify-center shadow group-hover:scale-105 transition">
+                                    <i data-lucide="image" class="w-5 h-5 text-white"></i>
+                                </div>
+                                <div class="text-xs font-medium text-white">Resimler</div>
+                                <div class="text-[10px] text-slate-500">42 öğe</div>
+                            </div>
+                            <div onclick="showToast('Videolar klasörü açıldı')" class="p-2.5 rounded-xl hover:bg-white/5 cursor-pointer transition group">
+                                <div class="w-10 h-9 mx-auto mb-1.5 rounded-lg bg-gradient-to-b from-purple-400 to-violet-600 flex items-center justify-center shadow group-hover:scale-105 transition">
+                                    <i data-lucide="video" class="w-5 h-5 text-white"></i>
+                                </div>
+                                <div class="text-xs font-medium text-white">Videolar</div>
+                                <div class="text-[10px] text-slate-500">8 öğe</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Favoriler ve Son Öğeler -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-black/30 border border-white/5 rounded-xl p-4">
+                            <div class="text-xs font-medium text-slate-300 mb-3 flex items-center gap-1.5">
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-amber-400"></i> Favoriler
+                            </div>
+                            <div class="space-y-2.5 text-xs">
+                                <div class="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/5 cursor-pointer">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-7 h-7 rounded bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold">W</span>
+                                        <div>
+                                            <div class="text-white font-medium">Proje_Planı.docx</div>
+                                            <div class="text-[10px] text-slate-500">Belgeler</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500">Bugün</span>
+                                </div>
+                                <div class="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/5 cursor-pointer">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-7 h-7 rounded bg-sky-600/20 text-sky-400 flex items-center justify-center font-bold">Ps</span>
+                                        <div>
+                                            <div class="text-white font-medium">Arayuz_Tasarim.psd</div>
+                                            <div class="text-[10px] text-slate-500">Tasarımlar</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500">Dün</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-black/30 border border-white/5 rounded-xl p-4">
+                            <div class="text-xs font-medium text-slate-300 mb-3 flex items-center gap-1.5">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i> Son Kullanılanlar
+                            </div>
+                            <div class="space-y-2.5 text-xs">
+                                <div class="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/5 cursor-pointer">
+                                    <div class="flex items-center gap-2.5">
+                                        <i data-lucide="image" class="w-4 h-4 text-sky-400"></i>
+                                        <span class="text-white">Masaüstü_Arkaplan.jpg</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500">Resimler</span>
+                                </div>
+                                <div class="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/5 cursor-pointer">
+                                    <div class="flex items-center gap-2.5">
+                                        <i data-lucide="globe" class="w-4 h-4 text-emerald-400"></i>
+                                        <span class="text-white">Sistem_Raporu.html</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500">Belgeler</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PENCERE 2: TARAYICI PENCERESİ -->
+        <div id="browser-window" onmousedown="focusApp('browser-window')" class="app-window window-transition window-hidden fixed w-[92vw] max-w-3xl h-[460px] rounded-2xl glass-dark text-slate-200 flex flex-col overflow-hidden shadow-2xl z-20">
+            <div class="h-12 border-b border-white/10 px-4 flex items-center justify-between bg-black/30">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="globe" class="w-4 h-4 text-cyan-400"></i>
+                    <span class="text-xs font-semibold text-white">Web Tarayıcı</span>
+                </div>
+                <div class="flex-1 max-w-md mx-4 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-400 flex items-center gap-2">
+                    <i data-lucide="lock" class="w-3 h-3 text-emerald-400"></i>
+                    <span>https://ai-desktop.os/explore</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="minimizeApp('browser-window')" class="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition" title="Simge Durumuna Küçült">
+                        <i data-lucide="minus" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="closeApp('browser-window')" class="w-7 h-7 rounded-lg hover:bg-rose-500/80 flex items-center justify-center text-slate-400 hover:text-white transition" title="Kapat">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 p-6 flex flex-col items-center justify-center text-center bg-gradient-to-b from-[#0b1326]/80 to-[#060a14]/90">
+                <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center mb-3">
+                    <i data-lucide="compass" class="w-7 h-7 text-cyan-400"></i>
+                </div>
+                <h3 class="text-base font-bold text-white">Yeni Nesil Web Deneyimi</h3>
+                <p class="text-xs text-slate-400 max-w-sm mt-1">Pencereyi sağ üstteki (-) tuşuyla simge durumuna küçültüp alt görev çubuğundan yönetebilir veya sabitleyebilirsiniz.</p>
+            </div>
+        </div>
+
+        <!-- PENCERE 3: HIZLI NOTLAR PENCERESİ -->
+        <div id="notes-window" onmousedown="focusApp('notes-window')" class="app-window window-transition window-hidden fixed w-[90vw] max-w-lg h-[400px] rounded-2xl glass-dark text-slate-200 flex flex-col overflow-hidden shadow-2xl z-20">
+            <div class="h-12 border-b border-white/10 px-4 flex items-center justify-between bg-black/30">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sticky-note" class="w-4 h-4 text-amber-400"></i>
+                    <span class="text-xs font-semibold text-white">Hızlı Notlar</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="minimizeApp('notes-window')" class="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition" title="Simge Durumuna Küçült">
+                        <i data-lucide="minus" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="closeApp('notes-window')" class="w-7 h-7 rounded-lg hover:bg-rose-500/80 flex items-center justify-center text-slate-400 hover:text-white transition" title="Kapat">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 p-4 flex flex-col">
+                <textarea class="w-full h-full bg-transparent resize-none outline-none text-xs sm:text-sm text-slate-200 placeholder-slate-500 leading-relaxed" placeholder="Notlarınızı buraya yazın...">• Yeni masaüstü arayüzü görev çubuğu sabitleme özelliği aktif.
+• Sağ alttaki sistem widget'ı zemin rengine göre otomatik siyah/beyaz geçiş yapıyor.
+• Alt ortadaki AI Asistan tuşu tek tıkla asistanı başlatıyor.</textarea>
+            </div>
+        </div>
+
+        <!-- PENCERE 4: SİSTEM AYARLARI PENCERESİ -->
+        <div id="settings-window" onmousedown="focusApp('settings-window')" class="app-window window-transition window-hidden fixed w-[90vw] max-w-xl h-[420px] rounded-2xl glass-dark text-slate-200 flex flex-col overflow-hidden shadow-2xl z-20">
+            <div class="h-12 border-b border-white/10 px-4 flex items-center justify-between bg-black/30">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="settings" class="w-4 h-4 text-slate-300"></i>
+                    <span class="text-xs font-semibold text-white">Sistem Ayarları</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="minimizeApp('settings-window')" class="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition" title="Simge Durumuna Küçült">
+                        <i data-lucide="minus" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="closeApp('settings-window')" class="w-7 h-7 rounded-lg hover:bg-rose-500/80 flex items-center justify-center text-slate-400 hover:text-white transition" title="Kapat">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
+                    <div>
+                        <div class="font-semibold text-white">Masaüstü Zemini & Adaptif Kontrast</div>
+                        <div class="text-slate-400 mt-0.5">Koyu ve açık zemin arasında geçiş yapın; sağ alt sistem widget'ı otomatik renk alır.</div>
+                    </div>
+                    <button id="settings-theme-btn" onclick="toggleDesktopTheme()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium transition shrink-0 ml-3">
+                        <i id="settings-theme-icon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span id="settings-theme-label">Açık Zemine Geç</span>
+                    </button>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
+                    <div>
+                        <div class="font-semibold text-white">Görev Çubuğu Sabitleme</div>
+                        <div class="text-slate-400 mt-0.5">Alt bardaki uygulama ikonlarına sağ tıklayarak sabitleme yapabilirsiniz.</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-400 font-semibold">Aktif</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             4. AI ASİSTAN ARAYÜZÜ (AI Assistant.jpg Referanslı Tam Deneyim)
+        ====================================================================== -->
+        <div id="ai-assistant-modal" onmousedown="focusApp('ai-assistant-modal')" class="app-window window-transition window-hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-6 bg-black/45 backdrop-blur-sm">
+            <div class="w-full max-w-6xl h-[88vh] max-h-[760px] rounded-3xl glass-dark border border-blue-500/20 text-slate-200 flex overflow-hidden shadow-[0_0_60px_rgba(37,99,235,0.25)] relative">
+                
+                <!-- Pencere Kontrolleri (Sağ Üst: Simge Durumuna Küçült & Kapat) -->
+                <div class="absolute top-4 right-4 z-20 flex items-center gap-2">
+                    <button onclick="minimizeApp('ai-assistant-modal')" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition" title="Simge Durumuna Küçült">
+                        <i data-lucide="minus" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="closeApp('ai-assistant-modal')" class="w-8 h-8 rounded-full bg-white/5 hover:bg-rose-500/80 flex items-center justify-center text-slate-300 hover:text-white transition" title="AI Asistanı Kapat">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- SOL KENAR ÇUBUĞU (AI Assistant Menü) -->
+                <div class="w-56 bg-[#070b14]/90 border-r border-white/5 p-5 flex flex-col justify-between hidden md:flex">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-6">
+                            <div class="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-600/30">
+                                <i data-lucide="bot" class="w-4 h-4"></i>
+                            </div>
+                            <span class="font-bold text-base text-white tracking-tight">AI Assistant</span>
+                            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                        </div>
+
+                        <!-- Navigasyon -->
+                        <nav class="space-y-1 text-xs">
+                            <button onclick="switchAITab('Sohbet')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 font-medium">
+                                <i data-lucide="message-square" class="w-4 h-4"></i>
+                                <span>Sohbet</span>
+                            </button>
+                            <button onclick="showToast('Kontrol Paneli açılıyor...')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition">
+                                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                                <span>Kontrol Paneli</span>
+                            </button>
+                            <button onclick="showToast('Görevler listelendi')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition">
+                                <i data-lucide="check-square" class="w-4 h-4"></i>
+                                <span>Görevler</span>
+                            </button>
+                            <button onclick="showToast('Takvim senkronize edildi')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition">
+                                <i data-lucide="calendar" class="w-4 h-4"></i>
+                                <span>Takvim</span>
+                            </button>
+                            <button onclick="showToast('Notlar açıldı')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                                <span>Notlar</span>
+                            </button>
+                            <button onclick="showToast('Entegrasyonlar aktif')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition">
+                                <i data-lucide="blocks" class="w-4 h-4"></i>
+                                <span>Entegrasyonlar</span>
+                            </button>
+                            <button onclick="showToast('AI Ayarları')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition">
+                                <i data-lucide="settings" class="w-4 h-4"></i>
+                                <span>Ayarlar</span>
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Alt Profil Alanı -->
+                    <div class="pt-4 border-t border-white/5 space-y-3">
+                        <div class="flex items-center justify-between px-2 text-xs text-slate-400">
+                            <span>Otomatik Mod</span>
+                            <span class="w-8 h-4 rounded-full bg-blue-600 relative flex items-center px-0.5">
+                                <span class="w-3 h-3 rounded-full bg-white translate-x-4 transition"></span>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2.5 p-2 rounded-xl bg-white/5">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-500 flex items-center justify-center text-white font-bold text-xs">
+                                KA
+                            </div>
+                            <div class="overflow-hidden">
+                                <div class="text-xs font-semibold text-white truncate">Kullanıcı Hesabı</div>
+                                <div class="text-[10px] text-blue-400">Pro Plan Aktif</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ORTA MERKEZ SAHNE (Robot Avatar, Karşılama & Sohbet) -->
+                <div class="flex-1 flex flex-col justify-between p-5 sm:p-7 bg-gradient-to-b from-[#0b1326] to-[#070b14] relative overflow-hidden">
+                    
+                    <!-- Karşılama Başlığı -->
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-white">
+                            Merhaba! <span class="text-blue-400">Hoş Geldin</span> 👋
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-300 mt-0.5">Bugün sana nasıl yardımcı olabilirim?</p>
+                    </div>
+
+                    <!-- Orta Alan: 3D Görünümlü AI Robot Avatar & Hızlı İstem Kartları -->
+                    <div id="ai-stage-container" class="my-auto py-2 flex flex-col items-center justify-center relative">
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-4 w-full max-w-2xl">
+                            <!-- Sol İstem Kartları -->
+                            <div class="space-y-3 hidden sm:block">
+                                <button onclick="sendQuickPrompt('Bu ay için içerik planı oluştur')" class="w-full text-left p-3 rounded-2xl bg-white/5 hover:bg-blue-600/20 border border-white/10 hover:border-blue-500/40 text-xs text-slate-200 transition">
+                                    Bu ay için bir içerik planı oluştur
+                                </button>
+                                <button onclick="sendQuickPrompt('Masaüstündeki son belgeleri özetle')" class="w-full text-left p-3 rounded-2xl bg-white/5 hover:bg-blue-600/20 border border-white/10 hover:border-blue-500/40 text-xs text-slate-200 transition">
+                                    Masaüstündeki son PDF belgelerini özetle
+                                </button>
+                            </div>
+
+                            <!-- Merkez Parlayan AI Robot Avatarı (SVG İllüstrasyon) -->
+                            <div class="flex flex-col items-center justify-center relative">
+                                <div class="w-40 h-40 rounded-full bg-blue-500/15 border border-blue-400/30 flex items-center justify-center shadow-[0_0_50px_rgba(59,130,246,0.35)] bot-float">
+                                    <svg class="w-32 h-32" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <!-- Kulaklıklar -->
+                                        <rect x="16" y="42" width="10" height="24" rx="5" fill="#3B82F6"/>
+                                        <rect x="94" y="42" width="10" height="24" rx="5" fill="#3B82F6"/>
+                                        <!-- Kafa -->
+                                        <rect x="24" y="24" width="72" height="54" rx="26" fill="url(#botHead)" stroke="#93C5FD" stroke-width="2"/>
+                                        <!-- Yüz Ekranı -->
+                                        <rect x="33" y="34" width="54" height="34" rx="16" fill="#060D1F"/>
+                                        <!-- Parlayan Gözler -->
+                                        <circle cx="48" cy="49" r="5.5" fill="#38BDF8"/>
+                                        <circle cx="72" cy="49" r="5.5" fill="#38BDF8"/>
+                                        <!-- Gülümseme -->
+                                        <path d="M54 58C56.5 61 63.5 61 66 58" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+                                        <!-- Gövde -->
+                                        <path d="M36 86C36 80 44 78 60 78C76 78 84 80 84 86L88 106H32L36 86Z" fill="url(#botHead)"/>
+                                        <!-- Göğüs Çekirdeği -->
+                                        <circle cx="60" cy="93" r="8" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+                                        <circle cx="60" cy="93" r="3.5" fill="#38BDF8"/>
+                                        <defs>
+                                            <linearGradient id="botHead" x1="24" y1="24" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#F8FAFC"/>
+                                                <stop offset="100%" stop-color="#94A3B8"/>
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Sağ İstem Kartları -->
+                            <div class="space-y-3 hidden sm:block">
+                                <button onclick="sendQuickPrompt('Yarın hava durumu nasıl olacak?')" class="w-full text-left p-3 rounded-2xl bg-white/5 hover:bg-blue-600/20 border border-white/10 hover:border-blue-500/40 text-xs text-slate-200 transition">
+                                    Yarın hava durumu nasıl olacak?
+                                </button>
+                                <button onclick="sendQuickPrompt('Ekibime haftalık toplantı e-postası yaz')" class="w-full text-left p-3 rounded-2xl bg-white/5 hover:bg-blue-600/20 border border-white/10 hover:border-blue-500/40 text-xs text-slate-200 transition">
+                                    Ekibime toplantı e-postası yazmama yardım et
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Dinamik Sohbet Yanıt Alanı -->
+                        <div id="ai-chat-feed" class="w-full max-w-2xl mt-4 max-h-36 overflow-y-auto space-y-2 px-1"></div>
+                    </div>
+
+                    <!-- Alt Mesaj Giriş Çubuğu & Hızlı Araçlar -->
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2 bg-[#0f172a] border border-white/10 rounded-full px-4 py-2 focus-within:border-blue-500 transition shadow-lg">
+                            <button onclick="showToast('Sesli komut dinleniyor...')" class="text-slate-400 hover:text-blue-400 transition p-1" title="Sesli Komut">
+                                <i data-lucide="mic" class="w-4 h-4"></i>
+                            </button>
+                            <input type="text" id="ai-chat-input" 
+                                placeholder="Mesajınızı buraya yazın..." 
+                                onkeydown="if(event.key === 'Enter') sendAIMessage()"
+                                class="bg-transparent border-none outline-none text-xs sm:text-sm text-white placeholder-slate-500 flex-1">
+                            <button onclick="sendAIMessage()" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-500 flex items-center justify-center text-white shadow-md shadow-blue-600/40 transition">
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <!-- Alt Hızlı Aksiyon Hapları -->
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px]">
+                            <button onclick="sendQuickPrompt('Akıllı Web Araması başlat')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/5 text-slate-300 transition">
+                                <i data-lucide="search" class="w-3 h-3 text-blue-400"></i> Akıllı Arama
+                            </button>
+                            <button onclick="sendQuickPrompt('Yeni bir masaüstü duvar kağıdı tasarla')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/5 text-slate-300 transition">
+                                <i data-lucide="image" class="w-3 h-3 text-purple-400"></i> Görsel Oluştur
+                            </button>
+                            <button onclick="sendQuickPrompt('Yeni proje fikirleri üret')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/5 text-slate-300 transition">
+                                <i data-lucide="sparkles" class="w-3 h-3 text-amber-400"></i> Beyin Fırtınası
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SAĞ BİLGİ PANELİ (Entegrasyonlar, Görevler, Verimlilik) -->
+                <div class="w-72 bg-[#070b14]/90 border-l border-white/5 p-4 flex-col justify-between hidden lg:flex overflow-y-auto">
+                    
+                    <!-- Entegrasyonlar -->
+                    <div class="bg-white/[0.03] border border-white/5 rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold text-white">Entegrasyonlar</span>
+                            <span class="text-[10px] text-blue-400 cursor-pointer hover:underline">Tümü</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 text-center text-[10px]">
+                            <div onclick="showToast('Slack bağlandı')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 cursor-pointer transition">
+                                <div class="w-7 h-7 mx-auto mb-1 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">#</div>
+                                <span class="text-slate-300">Slack</span>
+                            </div>
+                            <div onclick="showToast('WhatsApp bağlandı')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 cursor-pointer transition">
+                                <div class="w-7 h-7 mx-auto mb-1 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">W</div>
+                                <span class="text-slate-300">WhatsApp</span>
+                            </div>
+                            <div onclick="showToast('Gmail bağlandı')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 cursor-pointer transition">
+                                <div class="w-7 h-7 mx-auto mb-1 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold">M</div>
+                                <span class="text-slate-300">Gmail</span>
+                            </div>
+                            <div onclick="showToast('Notion bağlandı')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 cursor-pointer transition">
+                                <div class="w-7 h-7 mx-auto mb-1 rounded-lg bg-slate-200/20 text-white flex items-center justify-center font-bold">N</div>
+                                <span class="text-slate-300">Notion</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bugünün Görevleri -->
+                    <div class="bg-white/[0.03] border border-white/5 rounded-2xl p-3.5 my-3">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-semibold text-white">Bugünün Görevleri</span>
+                            <span class="text-[10px] text-blue-400">3 Görev</span>
+                        </div>
+                        <div class="space-y-2 text-xs">
+                            <label class="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/5 cursor-pointer">
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" class="accent-blue-500 rounded">
+                                    <span class="text-slate-300">Ekip Toplantısı</span>
+                                </div>
+                                <span class="text-[10px] text-slate-500">10:00</span>
+                            </label>
+                            <label class="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/5 cursor-pointer">
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" class="accent-blue-500 rounded">
+                                    <span class="text-slate-300">Tasarım İncelemesi</span>
+                                </div>
+                                <span class="text-[10px] text-slate-500">14:00</span>
+                            </label>
+                            <label class="flex items-center justify-between p-1.5 rounded-lg hover:bg-white/5 cursor-pointer">
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" checked class="accent-blue-500 rounded">
+                                    <span class="line-through text-slate-500">Müşteri Sunumu</span>
+                                </div>
+                                <span class="text-[10px] text-slate-500">16:30</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Verimlilik Göstergesi -->
+                    <div class="bg-white/[0.03] border border-white/5 rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold text-white">Verimlilik</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-white/5 text-slate-400">Bu Hafta</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <!-- Dairesel Yüzde -->
+                            <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+                                <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+                                    <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path class="text-blue-500" stroke-dasharray="87, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                </svg>
+                                <span class="absolute text-xs font-bold text-white">87%</span>
+                            </div>
+                            <div class="space-y-1 text-[11px]">
+                                <div class="text-slate-400">Tamamlanan: <strong class="text-white">24</strong></div>
+                                <div class="text-slate-400">Odak Süresi: <strong class="text-white">18s 45d</strong></div>
+                                <div class="text-slate-400">Hedefler: <strong class="text-emerald-400">6/6</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             5. BAŞLAT MENÜSÜ POPUP (Sol Alttaki Başlat Tuşuna Bağlı)
+        ====================================================================== -->
+        <div id="start-menu-popup" class="window-transition window-hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[92vw] max-w-md rounded-2xl glass-dark p-5 text-white border border-white/10 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-semibold text-slate-300">Sabitlenen Uygulamalar</span>
+                <button onclick="openApp('ai-assistant-modal'); toggleStartMenu();" class="text-[11px] px-2.5 py-1 rounded-full bg-blue-600/30 text-blue-300 hover:bg-blue-600/50 transition">
+                    AI Asistanı Aç &rarr;
+                </button>
+            </div>
+            <div class="grid grid-cols-4 gap-3 text-center text-xs mb-4">
+                <button onclick="openApp('files-window'); toggleStartMenu();" class="p-2.5 rounded-xl hover:bg-white/10 transition flex flex-col items-center gap-1.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center"><i data-lucide="folder" class="w-5 h-5"></i></div>
+                    <span>Dosyalar</span>
+                </button>
+                <button onclick="openApp('ai-assistant-modal'); toggleStartMenu();" class="p-2.5 rounded-xl hover:bg-white/10 transition flex flex-col items-center gap-1.5">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center"><i data-lucide="bot" class="w-5 h-5"></i></div>
+                    <span>AI Asistan</span>
+                </button>
+                <button onclick="openApp('browser-window'); toggleStartMenu();" class="p-2.5 rounded-xl hover:bg-white/10 transition flex flex-col items-center gap-1.5">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center"><i data-lucide="globe" class="w-5 h-5"></i></div>
+                    <span>Tarayıcı</span>
+                </button>
+                <button onclick="openApp('notes-window'); toggleStartMenu();" class="p-2.5 rounded-xl hover:bg-white/10 transition flex flex-col items-center gap-1.5">
+                    <div class="w-10 h-10 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center"><i data-lucide="sticky-note" class="w-5 h-5"></i></div>
+                    <span>Notlar</span>
+                </button>
+                <button onclick="openApp('settings-window'); toggleStartMenu();" class="p-2.5 rounded-xl hover:bg-white/10 transition flex flex-col items-center gap-1.5">
+                    <div class="w-10 h-10 rounded-xl bg-slate-500/20 text-slate-300 flex items-center justify-center"><i data-lucide="settings" class="w-5 h-5"></i></div>
+                    <span>Ayarlar</span>
+                </button>
+            </div>
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold">KA</div>
+                    <span class="text-slate-200">Kullanıcı</span>
+                </div>
+                <button onclick="showToast('Sistem uyku moduna hazır')" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300" title="Güç">
+                    <i data-lucide="power" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- =====================================================================
+         6. WINDOWS TARZI GÖREV ÇUBUĞU (DOCK) - SABİTLEME & SİMGE DURUMU DESTEKLİ
+    ====================================================================== -->
+    <footer class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30">
+        <div id="bottom-dock" class="flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-2xl glass-dock transition-all duration-300">
+            
+            <!-- 1. BAŞLAT TUŞU (Orijinal 4 Kareli Mavi İkon Korundu) -->
+            <button onclick="toggleStartMenu()" class="group relative p-2 rounded-xl hover:bg-white/10 transition-all active:scale-95" title="Başlat">
+                <div class="grid grid-cols-2 gap-0.5 w-5 h-5">
+                    <span class="bg-sky-400 rounded-[2px] group-hover:bg-sky-300 transition"></span>
+                    <span class="bg-blue-500 rounded-[2px] group-hover:bg-blue-400 transition"></span>
+                    <span class="bg-blue-500 rounded-[2px] group-hover:bg-blue-400 transition"></span>
+                    <span class="bg-indigo-500 rounded-[2px] group-hover:bg-indigo-400 transition"></span>
+                </div>
+            </button>
+
+            <!-- Ayırıcı -->
+            <div class="h-6 w-[1px] bg-white/15 mx-0.5"></div>
+
+            <!-- 2. ALT ORTADAKİ ÖZEL OTOMATİK AI ASİSTAN TUŞU -->
+            <button onclick="toggleAppFromTaskbar('ai-assistant-modal')" oncontextmenu="openTaskbarContextMenu(event, 'ai-assistant-modal')"
+                class="ai-orb-btn relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white font-medium text-xs shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                title="AI Asistanı Başlat / Simge Durumundan Getir (Sağ Tık: Seçenekler)">
+                <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+                <span class="tracking-wide">AI Asistan</span>
+                <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-white/20 text-white tracking-wider">AUTO</span>
+                <span id="ai-taskbar-indicator" class="hidden absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-1 rounded-full bg-cyan-300"></span>
+            </button>
+
+            <!-- Ayırıcı -->
+            <div class="h-6 w-[1px] bg-white/15 mx-0.5"></div>
+
+            <!-- 3. DİNAMİK UYGULAMA İKONLARI (Sabitlenenler & Açık/Simge Durumundaki Pencereler) -->
+            <div id="taskbar-apps-container" class="flex items-center gap-1.5"></div>
+
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         7. SAĞ ALT KÖŞE: ARKA PLANSIZ ADAPTİF SİSTEM WİDGET'I (Saat, Wi-Fi, Dil, Batarya)
+    ====================================================================== -->
+    <div id="system-status-widget" class="fixed bottom-4 right-6 z-30 flex items-center gap-3.5 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)] transition-colors duration-300">
+        <!-- Wi-Fi -->
+        <button onclick="showToast('Wi-Fi Bağlı: Fiber_5G')" class="hover:opacity-75 transition" title="Wi-Fi Bağlı">
+            <i data-lucide="wifi" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Klavye Dili -->
+        <button id="lang-toggle" onclick="toggleLanguage()" class="text-xs font-semibold tracking-wider hover:opacity-75 transition px-1" title="Klavye Dilini Değiştir">
+            TR
+        </button>
+
+        <!-- Batarya -->
+        <div onclick="showToast('Batarya: %94 - Şarj Edilmiyor')" class="flex items-center gap-1 text-xs font-medium cursor-pointer hover:opacity-75 transition" title="Batarya %94">
+            <i data-lucide="battery-charging" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">94%</span>
+        </div>
+
+        <!-- Saat ve Tarih -->
+        <div class="text-right leading-tight pl-1">
+            <div id="live-clock" class="text-xs font-semibold tracking-tight">12:00</div>
+            <div id="live-date" class="text-[10px] opacity-85">1 Ocak 2026</div>
+        </div>
+    </div>
+
+    <!-- WINDOWS SAĞ TIK BAĞLAM MENÜSÜ (Sabitle / Sabitlemeyi Kaldır / Küçült / Kapat) -->
+    <div id="taskbar-context-menu" onclick="event.stopPropagation()" class="hidden fixed z-50 w-52 rounded-xl glass-dark border border-white/15 p-1.5 text-xs text-slate-200 shadow-2xl">
+        <div id="ctx-app-title" class="px-3 py-1.5 text-[11px] font-semibold text-slate-400 border-b border-white/10 mb-1">Uygulama</div>
+        <button id="ctx-toggle-window-btn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/10 text-left transition">
+            <i data-lucide="app-window" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span id="ctx-toggle-window-label">Pencereyi Aç</span>
+        </button>
+        <button id="ctx-pin-btn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/10 text-left transition">
+            <i data-lucide="pin" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="ctx-pin-label">Görev çubuğuna sabitle</span>
+        </button>
+        <button id="ctx-close-btn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-rose-500/20 text-rose-400 text-left transition mt-0.5">
+            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+            <span>Pencereyi kapat</span>
+        </button>
+    </div>
+
+    <!-- Bildirim Toast Mesajı -->
+    <div id="toast-notification" class="fixed bottom-16 right-6 z-50 px-4 py-2.5 rounded-xl glass-dark text-white text-xs font-medium border border-white/15 shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+        Bildirim
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT ETKİLEŞİM MANTIĞI
+    ====================================================================== -->
+    <script>
+        lucide.createIcons();
+
+        let isDarkTheme = true;
+        let currentLang = 'TR';
+        let topZIndex = 25;
+
+        // Windows Tarzı Görev Çubuğu & Pencere Durum Yönetimi
+        const appsState = {
+            'files-window': {
+                id: 'files-window',
+                title: 'Dosyalar',
+                icon: 'folder',
+                color: 'text-amber-400',
+                pinned: true,
+                status: 'open' // 'open' | 'minimized' | 'closed'
+            },
+            'browser-window': {
+                id: 'browser-window',
+                title: 'Tarayıcı',
+                icon: 'globe',
+                color: 'text-cyan-400',
+                pinned: true,
+                status: 'closed'
+            },
+            'notes-window': {
+                id: 'notes-window',
+                title: 'Notlar',
+                icon: 'sticky-note',
+                color: 'text-orange-400',
+                pinned: false,
+                status: 'closed'
+            },
+            'settings-window': {
+                id: 'settings-window',
+                title: 'Ayarlar',
+                icon: 'settings',
+                color: 'text-slate-300',
+                pinned: false,
+                status: 'closed'
+            },
+            'ai-assistant-modal': {
+                id: 'ai-assistant-modal',
+                title: 'AI Asistan',
+                icon: 'bot',
+                color: 'text-blue-400',
+                pinned: true,
+                isSpecialAI: true,
+                status: 'closed'
+            }
+        };
+
+        // Görev Çubuğundaki İkonları Oluştur ve Güncelle
+        function renderTaskbarApps() {
+            const container = document.getElementById('taskbar-apps-container');
+            container.innerHTML = '';
+
+            Object.values(appsState).forEach(app => {
+                // Özel AI butonunun alt çizgi göstergesini güncelle
+                if (app.isSpecialAI) {
+                    const aiIndicator = document.getElementById('ai-taskbar-indicator');
+                    if (aiIndicator) {
+                        if (app.status === 'open') {
+                            aiIndicator.classList.remove('hidden', 'w-1.5', 'bg-slate-300');
+                            aiIndicator.classList.add('w-4', 'bg-cyan-300');
+                        } else if (app.status === 'minimized') {
+                            aiIndicator.classList.remove('hidden', 'w-4', 'bg-cyan-300');
+                            aiIndicator.classList.add('w-1.5', 'bg-slate-300');
+                        } else {
+                            aiIndicator.classList.add('hidden');
+                        }
+                    }
+                    return;
+                }
+
+                // Sabitlenmiş veya açık/simge durumunda olan uygulamaları görev çubuğunda göster
+                if (app.pinned || app.status !== 'closed') {
+                    const btn = document.createElement('button');
+                    const isOpen = app.status === 'open';
+                    const isMinimized = app.status === 'minimized';
+
+                    btn.className = `group relative p-2 rounded-xl transition-all active:scale-95 flex items-center justify-center ${
+                        isOpen ? 'bg-white/15 shadow-inner' : 'hover:bg-white/10'
+                    }`;
+                    btn.title = `${app.title} (${isMinimized ? 'Simge Durumunda - Tıkla Aç' : isOpen ? 'Açık - Tıkla Küçült' : 'Sabitlenmiş'}) • Sağ Tık: Seçenekler`;
+                    btn.onclick = () => toggleAppFromTaskbar(app.id);
+                    btn.oncontextmenu = (e) => openTaskbarContextMenu(e, app.id);
+
+                    // Windows tarzı alt aktiflik göstergesi (Açıkken geniş mavi çizgi, simge durumundayken nokta)
+                    let indicatorHTML = '';
+                    if (isOpen) {
+                        indicatorHTML = `<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-1 rounded-full bg-blue-400 transition-all"></span>`;
+                    } else if (isMinimized) {
+                        indicatorHTML = `<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1 rounded-full bg-slate-400 transition-all"></span>`;
+                    }
+
+                    btn.innerHTML = `
+                        <i data-lucide="${app.icon}" class="w-5 h-5 ${app.color} transition-transform group-hover:scale-110"></i>
+                        ${indicatorHTML}
+                    `;
+                    container.appendChild(btn);
+                }
+            });
+
+            lucide.createIcons();
+        }
+
+        // Uygulamayı Aç / Odakla
+        function openApp(appId) {
+            const app = appsState[appId];
+            const el = document.getElementById(appId);
+            if (!app || !el) return;
+
+            app.status = 'open';
+            el.classList.remove('window-hidden', 'window-minimized');
+            el.classList.add('window-visible');
+            focusApp(appId);
+            renderTaskbarApps();
+
+            if (appId === 'ai-assistant-modal') {
+                setTimeout(() => document.getElementById('ai-chat-input')?.focus(), 200);
+            }
+        }
+
+        // Uygulamayı Simge Durumuna Küçült (Alt Görev Çubuğunda Kalır)
+        function minimizeApp(appId) {
+            const app = appsState[appId];
+            const el = document.getElementById(appId);
+            if (!app || !el) return;
+
+            app.status = 'minimized';
+            el.classList.remove('window-visible', 'window-hidden');
+            el.classList.add('window-minimized');
+            renderTaskbarApps();
+            showToast(`${app.title} simge durumuna küçültüldü`);
+        }
+
+        // Uygulamayı Kapat (Sabitlenmemişse görev çubuğundan kaldırılır)
+        function closeApp(appId) {
+            const app = appsState[appId];
+            const el = document.getElementById(appId);
+            if (!app || !el) return;
+
+            app.status = 'closed';
+            el.classList.remove('window-visible', 'window-minimized');
+            el.classList.add('window-hidden');
+            renderTaskbarApps();
+        }
+
+        // Görev Çubuğu İkonuna Tıklanınca Windows Davranışı (Açık -> Küçült, Küçültülmüş/Kapalı -> Aç)
+        function toggleAppFromTaskbar(appId) {
+            const app = appsState[appId];
+            if (!app) return;
+            if (app.status === 'open') {
+                minimizeApp(appId);
+            } else {
+                openApp(appId);
+            }
+        }
+
+        // Tıklanan Pencereyi Öne Getir
+        function focusApp(appId) {
+            if (appId === 'ai-assistant-modal') return;
+            const el = document.getElementById(appId);
+            if (el) {
+                topZIndex += 1;
+                el.style.zIndex = topZIndex;
+            }
+        }
+
+        // Windows Sağ Tık Bağlam Menüsü (Sabitle / Kaldır / Küçült / Kapat)
+        function openTaskbarContextMenu(event, appId) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const app = appsState[appId];
+            if (!app) return;
+
+            const menu = document.getElementById('taskbar-context-menu');
+            document.getElementById('ctx-app-title').textContent = app.title;
+
+            // Aç / Simge Durumuna Küçült düğmesi
+            const toggleBtn = document.getElementById('ctx-toggle-window-btn');
+            const toggleLabel = document.getElementById('ctx-toggle-window-label');
+            if (app.status === 'open') {
+                toggleLabel.textContent = 'Simge durumuna küçült';
+                toggleBtn.onclick = () => { minimizeApp(appId); hideTaskbarContextMenu(); };
+            } else {
+                toggleLabel.textContent = 'Pencereyi aç';
+                toggleBtn.onclick = () => { openApp(appId); hideTaskbarContextMenu(); };
+            }
+
+            // Sabitle / Sabitlemeyi Kaldır düğmesi
+            const pinBtn = document.getElementById('ctx-pin-btn');
+            const pinLabel = document.getElementById('ctx-pin-label');
+            if (app.isSpecialAI) {
+                pinBtn.classList.add('hidden');
+            } else {
+                pinBtn.classList.remove('hidden');
+                pinLabel.textContent = app.pinned ? 'Sabitlemeyi kaldır' : 'Görev çubuğuna sabitle';
+                pinBtn.onclick = () => {
+                    app.pinned = !app.pinned;
+                    renderTaskbarApps();
+                    hideTaskbarContextMenu();
+                    showToast(app.pinned ? `${app.title} görev çubuğuna sabitlendi` : `${app.title} sabitlemesi kaldırıldı`);
+                };
+            }
+
+            // Kapat düğmesi
+            const closeBtn = document.getElementById('ctx-close-btn');
+            if (app.status === 'closed') {
+                closeBtn.classList.add('hidden');
+            } else {
+                closeBtn.classList.remove('hidden');
+                closeBtn.onclick = () => { closeApp(appId); hideTaskbarContextMenu(); };
+            }
+
+            // Menüyü imlecin hemen üstünde konumlandır
+            menu.classList.remove('hidden');
+            const menuWidth = 208;
+            const leftPos = Math.min(window.innerWidth - menuWidth - 12, Math.max(12, event.clientX - menuWidth / 2));
+            menu.style.left = `${leftPos}px`;
+            menu.style.bottom = '74px';
+        }
+
+        function hideTaskbarContextMenu() {
+            document.getElementById('taskbar-context-menu')?.classList.add('hidden');
+        }
+
+        // İlk yüklemede görev çubuğunu çiz
+        renderTaskbarApps();
+
+        // 1. Canlı Saat ve Tarih Güncellemesi (Türkçe - Sağ alt köşe kompakt görünüm)
+        function updateDateTime() {
+            const clockEl = document.getElementById('live-clock');
+            const dateEl = document.getElementById('live-date');
+            if (!clockEl || !dateEl) return;
+
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            clockEl.textContent = `${hours}:${minutes}`;
+
+            const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+            const dateStr = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+            dateEl.textContent = dateStr;
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // 2. Zemin Rengi Değiştirme (Koyu Zeminde Beyaz / Açık Zeminde Siyah Otomatik Kontrast)
+        function toggleDesktopTheme() {
+            isDarkTheme = !isDarkTheme;
+            const body = document.getElementById('desktop-body');
+            const statusWidget = document.getElementById('system-status-widget');
+            const settingsThemeLabel = document.getElementById('settings-theme-label');
+            const settingsThemeIcon = document.getElementById('settings-theme-icon');
+            const bottomDock = document.getElementById('bottom-dock');
+            const topSearch = document.getElementById('top-search-bar');
+            const searchInput = document.getElementById('global-search-input');
+            const searchIcon = document.getElementById('search-icon');
+            const iconLabels = document.querySelectorAll('.desktop-icon-label');
+
+            if (isDarkTheme) {
+                body.classList.remove('wallpaper-light');
+                body.classList.add('wallpaper-dark');
+                
+                statusWidget.classList.remove('text-black', 'drop-shadow-[0_1px_2px_rgba(255,255,255,0.6)]');
+                statusWidget.classList.add('text-white', 'drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]');
+
+                if (settingsThemeLabel) settingsThemeLabel.textContent = "Açık Zemine Geç";
+                if (settingsThemeIcon) {
+                    settingsThemeIcon.setAttribute('data-lucide', 'sun');
+                    settingsThemeIcon.classList.replace('text-slate-200', 'text-amber-300');
+                }
+
+                bottomDock.classList.remove('glass-dock-light');
+                bottomDock.classList.add('glass-dock');
+                topSearch.classList.remove('glass-dock-light');
+                topSearch.classList.add('glass-dock');
+                searchInput.classList.replace('text-slate-900', 'text-white');
+                searchIcon.classList.replace('text-slate-600', 'text-slate-300');
+                iconLabels.forEach(lbl => lbl.classList.replace('text-slate-900', 'text-white'));
+            } else {
+                body.classList.remove('wallpaper-dark');
+                body.classList.add('wallpaper-light');
+                
+                statusWidget.classList.remove('text-white', 'drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]');
+                statusWidget.classList.add('text-black', 'drop-shadow-[0_1px_2px_rgba(255,255,255,0.6)]');
+
+                if (settingsThemeLabel) settingsThemeLabel.textContent = "Koyu Zemine Geç";
+                if (settingsThemeIcon) {
+                    settingsThemeIcon.setAttribute('data-lucide', 'moon');
+                    settingsThemeIcon.classList.replace('text-amber-300', 'text-slate-200');
+                }
+
+                bottomDock.classList.remove('glass-dock');
+                bottomDock.classList.add('glass-dock-light');
+                topSearch.classList.remove('glass-dock');
+                topSearch.classList.add('glass-dock-light');
+                searchInput.classList.replace('text-white', 'text-slate-900');
+                searchIcon.classList.replace('text-slate-300', 'text-slate-600');
+                iconLabels.forEach(lbl => lbl.classList.replace('text-white', 'text-slate-900'));
+            }
+            lucide.createIcons();
+            showToast(isDarkTheme ? 'Koyu Zemin Aktif: Sağ alt widget beyaz moda geçti' : 'Açık Zemin Aktif: Sağ alt widget siyah moda geçti');
+        }
+
+        // 3. Klavye Dili Değiştirme
+        function toggleLanguage() {
+            currentLang = currentLang === 'TR' ? 'EN' : 'TR';
+            document.getElementById('lang-toggle').textContent = currentLang;
+            showToast(`Klavye Dili: ${currentLang === 'TR' ? 'Türkçe Q' : 'İngilizce (US)'}`);
+        }
+
+        // 4. Başlat Menüsü Aç/Kapat
+        function toggleStartMenu() {
+            const win = document.getElementById('start-menu-popup');
+            if (win.classList.contains('window-visible')) {
+                win.classList.remove('window-visible');
+                win.classList.add('window-hidden');
+            } else {
+                win.classList.remove('window-hidden');
+                win.classList.add('window-visible');
+            }
+        }
+
+        // 5. Üst Arama Çubuğundan AI'ya Aktarma
+        function handleTopSearch(event) {
+            if (event.key === 'Enter') {
+                const query = event.target.value.trim();
+                if (!query) return;
+                event.target.value = '';
+                openApp('ai-assistant-modal');
+                sendQuickPrompt(query);
+            }
+        }
+
+        // 8. AI Asistan Sohbet Etkileşimi
+        function sendQuickPrompt(text) {
+            document.getElementById('ai-chat-input').value = text;
+            sendAIMessage();
+        }
+
+        function sendAIMessage() {
+            const input = document.getElementById('ai-chat-input');
+            const feed = document.getElementById('ai-chat-feed');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Kullanıcı mesajını ekle
+            const userBubble = document.createElement('div');
+            userBubble.className = "flex justify-end";
+            userBubble.innerHTML = `<div class="bg-blue-600 text-white text-xs px-3.5 py-2 rounded-2xl rounded-br-sm max-w-xs shadow">${escapeHTML(message)}</div>`;
+            feed.appendChild(userBubble);
+
+            input.value = '';
+            feed.scrollTop = feed.scrollHeight;
+
+            // Otomatik AI Yanıt Simülasyonu
+            setTimeout(() => {
+                const botBubble = document.createElement('div');
+                botBubble.className = "flex justify-start";
+                botBubble.innerHTML = `
+                    <div class="bg-white/10 border border-white/10 text-slate-200 text-xs px-3.5 py-2 rounded-2xl rounded-bl-sm max-w-sm flex items-start gap-2">
+                        <span class="text-blue-400 font-bold">AI:</span>
+                        <span>"${escapeHTML(message)}" isteğiniz işlendi. Otomatik asistan modülü sizin için ilgili sistem araçlarını hazırladı.</span>
+                    </div>`;
+                feed.appendChild(botBubble);
+                feed.scrollTop = feed.scrollHeight;
+            }, 450);
+        }
+
+        function switchAITab(tabName) {
+            showToast(`AI Asistan: ${tabName} görünümü aktif`);
+        }
+
+        // 9. Bildirim Gösterimi
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2500);
+        }
+
+        // Güvenli Metin Dönüşümü
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+    </script>
+</body>
+</html>
