@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# GlassAI Desktop — login session launcher.
+#
+# Started by the display manager from /usr/share/xsessions/glassai.desktop or
+# /usr/share/wayland-sessions/glassai.desktop.
+#
+#  * X11 session            -> the shell runs directly as the only client
+#  * nested Wayland         -> runs inside the compositor that started it
+#  * Wayland login session  -> starts a kiosk compositor (cage, fallback sway)
+#
+# Override the binary with GLASSAI_BIN=/path/to/glassai-desktop.
+
+set -u
+
+APP="${GLASSAI_BIN:-}"
+if [ -z "$APP" ]; then
+    APP="$(command -v glassai-desktop || true)"
+fi
+if [ -z "$APP" ] || [ ! -x "$APP" ]; then
+    echo "glassai-session: 'glassai-desktop' bulunamadı. Önce install.sh çalıştırın." >&2
+    exit 1
+fi
+
+export GLASSAI_SESSION=1
+export XDG_CURRENT_DESKTOP="GlassAI"
+export XDG_SESSION_DESKTOP="GlassAI"
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# 1) We are already inside a compositor (X11 session or nested Wayland).
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    exec "$APP"
+fi
+if [ "${XDG_SESSION_TYPE:-}" = "x11" ] || [ -n "${DISPLAY:-}" ]; then
+    exec "$APP"
+fi
+
+# 2) A Wayland login session: a compositor must be started first.
+#    cage is a kiosk compositor that runs exactly one application.
+if have cage; then
+    export XDG_SESSION_TYPE=wayland
+    # -s keeps VT switching available (Ctrl+Alt+F2...) as an escape hatch.
+    exec cage -s -- "$APP"
+fi
+
+# 3) sway fallback: start sway with a generated config that runs the shell.
+if have sway && have swaymsg; then
+    export XDG_SESSION_TYPE=wayland
+    tmpdir="$(mktemp -d)"
+    runner="$tmpdir/run-glassai.sh"
+    cat > "$runner" <<EOF
+#!/bin/sh
+"$APP"
+swaymsg -t command exit
+EOF
+    chmod +x "$runner"
+    cat > "$tmpdir/sway.conf" <<EOF
+output * bg #061329 solid_color
+exec $runner
+EOF
+    exec sway -c "$tmpdir/sway.conf"
+fi
+
+cat >&2 <<'EOF'
+glassai-session: Wayland oturumu için bir compositor gerekli.
+  Ubuntu/Debian : sudo apt install cage
+  Fedora        : sudo dnf install cage
+  Arch          : sudo pacman -S cage
+Alternatif olarak oturumu X11 üzerinden seçebilirsiniz.
+EOF
+exit 1

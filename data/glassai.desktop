@@ -10,5 +10,5 @@ Exec=@BIN@
 Icon=preferences-desktop-theme
 Terminal=false
 Categories=System;DesktopSettings;Utility;
-Keywords=desktop;shell;glassmorphism;ai;
+Keywords=desktop;shell;glassmorphism;ai;magnitude;
 StartupNotify=true

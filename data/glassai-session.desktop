@@ -6,7 +6,7 @@ Name[de]=GlassAI Desktop
 Comment=Start GlassAI Desktop as the login session
 Comment[tr]=GlassAI Masaüstünü oturum olarak başlat
 Comment[de]=GlassAI Desktop als Sitzung starten
-Exec=env GLASSAI_SESSION=1 @BIN@
-TryExec=@BIN@
+Exec=@SESSION@
+TryExec=@SESSION@
 Icon=preferences-desktop-theme
 DesktopNames=GlassAI
