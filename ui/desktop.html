@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="css/glass.css">
 </head>
 <body id="desktop-body" class="wallpaper-dark h-screen w-screen overflow-hidden relative transition-colors duration-500">
+  <!-- wallpaper image (settings.wallpaper, e.g. a SPINNAKER theme); hidden by default -->
+  <div id="wallpaper-image" class="fixed inset-0 pointer-events-none z-0" hidden></div>
   <!-- light orbs behind the glass -->
   <div class="glass-orb-1 fixed top-[12%] left-[18%] w-96 h-96 rounded-full bg-blue-500/30 blur-[90px] pointer-events-none z-0" data-orb></div>
   <div class="glass-orb-2 fixed bottom-[15%] right-[16%] w-[440px] h-[440px] rounded-full bg-indigo-500/25 blur-[110px] pointer-events-none z-0" data-orb></div>

@@ -6,11 +6,12 @@
 //   topbar   _NET_WM_WINDOW_TYPE_DOCK     floating search bar
 //   popup    start menu, context menus, quick settings (one reusable window)
 //   apps     AI assistant, files, agent, settings, notes (frameless glass windows)
+//   tools    bundled system tools (Muster, Binnacle, NAVARCH, …), see electron/tools/
 // Foreign applications (Firefox, terminal, …) are listed from the X11 window
 // list (wmctrl) and shown in the dock next to the GlassAI apps.
 "use strict";
 
-const { app, BrowserWindow, ipcMain, screen, shell, nativeTheme } = require("electron");
+const { app, BrowserWindow, WebContentsView, ipcMain, screen, shell, nativeTheme } = require("electron");
 const fs = require("fs");
 const path = require("path");
 
@@ -19,6 +20,7 @@ const ai = require("./lib/ai");
 const models = require("./lib/models");
 const system = require("./lib/system");
 const { AgentBridge } = require("./lib/agent");
+const tools = require("./tools");
 
 const UI = path.join(__dirname, "..", "ui");
 const argv = process.argv.slice(1);
@@ -63,6 +65,9 @@ function saveSettings(next) {
   settingsLib.save(settings);
   nativeTheme.themeSource = settings.dark_theme ? "dark" : "light";
   broadcast("settings:changed", settings);
+  for (const w of appWindows.values()) {
+    if (w.toolId && !w.isDestroyed()) w.toolCtx.emit("__theme", settings.dark_theme !== false ? "dark" : "light");
+  }
   return settings;
 }
 
@@ -115,7 +120,15 @@ function createLayers() {
     webPreferences: baseWebPreferences(),
   });
   layers.desktop.loadFile(path.join(UI, "desktop.html"));
-  layers.desktop.once("ready-to-show", () => layers.desktop.show());
+  layers.desktop.once("ready-to-show", () => {
+    layers.desktop.show();
+    // Openbox fits new windows inside its panel margins; restore full screen.
+    for (const ms of [300, 1500]) {
+      setTimeout(() => {
+        if (!layers.desktop.isDestroyed()) layers.desktop.setBounds(bounds());
+      }, ms);
+    }
+  });
 
   layers.panel = glassWindow({
     x: b.x,
@@ -212,7 +225,7 @@ function hidePopup() {
 // ---------------------------------------------------------------------------
 function geometryFor(appId) {
   const stored = (settings.window_geometry || {})[appId];
-  const meta = APPS[appId];
+  const meta = APPS[appId] || tools.TOOLS[appId];
   const b = screen.getPrimaryDisplay().workArea;
   if (Array.isArray(stored) && stored.length === 4) {
     const [x, y, w, h] = stored.map(Number);
@@ -230,7 +243,7 @@ function geometryFor(appId) {
 
 function appStates() {
   const states = {};
-  for (const id of Object.keys(APPS)) {
+  for (const id of [...Object.keys(APPS), ...Object.keys(tools.TOOLS)]) {
     const win = appWindows.get(id);
     states[id] = !win || win.isDestroyed() ? "closed" : win.isMinimized() || !win.isVisible() ? "minimized" : "open";
   }
@@ -257,6 +270,7 @@ function rememberGeometry(appId, win) {
 }
 
 function openApp(appId, args = {}) {
+  if (tools.TOOLS[appId]) return openTool(appId, args);
   if (!APPS[appId]) return;
   hidePopup();
   let win = appWindows.get(appId);
@@ -296,6 +310,149 @@ function openApp(appId, args = {}) {
   win.on("resized", () => rememberGeometry(appId, win));
   win.on("closed", () => {
     appWindows.delete(appId);
+    pushAppStates();
+  });
+}
+
+// ---------------------------------------------------------------------------
+// bundled system tools (see electron/tools/index.js)
+//
+// A tool window is a GlassAI glass frame (ui/app.html?app=toolframe: rounded
+// glass, title bar, resize edges) with the tool's own page in a transparent
+// WebContentsView on top, so picom's blur shows through both.  A tool whose
+// backend sets window.frame === false (the on-screen keyboard) gets a bare
+// transparent window instead.
+// ---------------------------------------------------------------------------
+const TOOL_HEADER_H = 48;
+const toolByContents = new Map(); // webContents.id -> BrowserWindow
+
+function toolContext(id, win, contents) {
+  return {
+    id,
+    win,
+    emit: (event, payload) => {
+      if (!contents.isDestroyed()) contents.send(`tool:event:${event}`, payload);
+    },
+    settings: () => settings,
+    saveSettings,
+    broadcast,
+    openApp,
+    userData: app.getPath("userData"),
+  };
+}
+
+function toolWebPreferences(id) {
+  const dark = settings.dark_theme !== false;
+  return {
+    preload: path.join(__dirname, "preload-tool.js"),
+    contextIsolation: true,
+    nodeIntegration: false,
+    sandbox: true,
+    spellcheck: false,
+    additionalArguments: [`--glassai-tool=${id}`, ...(dark ? [] : ["--glassai-light"])],
+  };
+}
+
+function openTool(id, args = {}) {
+  hidePopup();
+  let win = appWindows.get(id);
+  if (win && !win.isDestroyed()) {
+    if (win.isMinimized()) win.restore();
+    if (win.toolExtra && win.toolExtra.focusable === false) win.showInactive();
+    else {
+      win.show();
+      win.focus();
+    }
+    if (Object.keys(args).length) win.toolCtx.emit("__args", args);
+    pushAppStates();
+    return;
+  }
+  if (!tools.isBuilt(id)) throw new Error(`${tools.TOOLS[id].title} derlenmemiş: npm run build:tools`);
+  const meta = tools.TOOLS[id];
+  const mod = tools.backend(id);
+  const extra = mod.window || {};
+  const standalone = extra.frame === false;
+  const query = Object.keys(args).length ? { args: JSON.stringify(args) } : {};
+
+  win = glassWindow({
+    ...geometryFor(id),
+    minWidth: 560,
+    minHeight: 320,
+    resizable: true,
+    title: `${meta.title} — ${meta.subtitle}`,
+    ...(standalone ? { ...extra, webPreferences: toolWebPreferences(id) } : {}),
+  });
+  win.appId = id;
+  win.toolId = id;
+  win.toolExtra = extra;
+  let contents = win.webContents;
+  if (standalone) {
+    win.loadFile(tools.entry(id), { query });
+  } else {
+    win.loadFile(path.join(UI, "app.html"), { query: { app: "toolframe", args: JSON.stringify({ tool: id }) } });
+    const view = new WebContentsView({ webPreferences: toolWebPreferences(id) });
+    view.setBackgroundColor("#00000000");
+    if (typeof view.setBorderRadius === "function") view.setBorderRadius(12);
+    win.contentView.addChildView(view);
+    win.toolView = view;
+    contents = view.webContents;
+    const layout = () => {
+      if (win.isDestroyed()) return;
+      const [w, h] = win.getContentSize();
+      const m = win.isMaximized() || win.isFullScreen() ? 0 : 6;
+      view.setBounds({ x: m, y: TOOL_HEADER_H, width: Math.max(0, w - 2 * m), height: Math.max(0, h - TOOL_HEADER_H - m) });
+    };
+    layout();
+    for (const ev of ["resize", "maximize", "unmaximize", "enter-full-screen", "leave-full-screen"]) win.on(ev, layout);
+    contents.loadFile(tools.entry(id), { query });
+    contents.once("did-finish-load", () => {
+      if (!win.isDestroyed()) win.webContents.send("tool:loaded", id);
+    });
+  }
+  toolByContents.set(contents.id, win);
+  win.toolContents = contents;
+  win.toolCtx = toolContext(id, win, contents);
+  appWindows.set(id, win);
+  contents.on("page-title-updated", (e) => e.preventDefault && e.preventDefault());
+  contents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
+  win.once("ready-to-show", () => {
+    if (extra.focusable === false) win.showInactive();
+    else {
+      win.show();
+      win.focus();
+    }
+    pushAppStates();
+  });
+  try {
+    if (mod.start) mod.start(win.toolCtx);
+  } catch (err) {
+    console.error(`[${id}] start:`, err);
+  }
+  for (const event of ["minimize", "restore", "show", "hide", "focus", "blur", "maximize", "unmaximize"]) {
+    win.on(event, () => {
+      pushAppStates();
+      if (event === "maximize" || event === "unmaximize") win.webContents.send("win:maximized", win.isMaximized());
+    });
+  }
+  // keyboard focus belongs to the tool page, not the frame
+  win.on("focus", () => {
+    if (win.toolView && !win.toolView.webContents.isDestroyed()) win.toolView.webContents.focus();
+  });
+  win.on("moved", () => rememberGeometry(id, win));
+  win.on("resized", () => rememberGeometry(id, win));
+  const contentsId = contents.id;
+  win.on("closed", () => {
+    try {
+      if (mod.stop) mod.stop(win.toolCtx);
+    } catch (err) {
+      console.error(`[${id}] stop:`, err);
+    }
+    toolByContents.delete(contentsId);
+    if (win.toolView && !win.toolView.webContents.isDestroyed()) win.toolView.webContents.close();
+    appWindows.delete(id);
     pushAppStates();
   });
 }
@@ -350,6 +507,7 @@ function registerIpc() {
     session: SESSION,
     version: app.getVersion(),
     apps: APPS,
+    tools: tools.TOOLS,
     platform: process.platform,
     electron: process.versions.electron,
     chrome: process.versions.chrome,
@@ -359,6 +517,20 @@ function registerIpc() {
 
   // shell ----------------------------------------------------------------
   handle("shell:open", (_e, appId, args) => openApp(appId, args || {}));
+  handle("shell:tools", () =>
+    Object.fromEntries(Object.entries(tools.TOOLS).map(([id, t]) => [id, { ...t, built: tools.isBuilt(id) }]))
+  );
+
+  // bundled tools --------------------------------------------------------
+  handle("tool:invoke", (event, cmd, args) => {
+    const win = toolByContents.get(event.sender.id);
+    if (!win || win.isDestroyed()) throw new Error("Araç penceresi değil");
+    return tools.invoke(win.toolId, String(cmd), args, win.toolCtx);
+  });
+  handle("tool:open-external", (_e, url) => {
+    if (/^https?:\/\//.test(url)) return shell.openExternal(url);
+    throw new Error("Yalnızca http(s) bağlantıları açılabilir");
+  });
   handle("shell:toggle", (_e, appId) => toggleApp(appId));
   handle("shell:close-app", (_e, appId) => {
     const w = appWindows.get(appId);
@@ -525,7 +697,7 @@ function registerIpc() {
 function handleArgs(args) {
   if (args.includes("--toggle-start")) {
     if (layers.popup && layers.popup.isVisible()) hidePopup();
-    else showPopup({ kind: "start", width: 520, height: 600 });
+    else showPopup({ kind: "start", width: 560, height: 700 });
   }
   const open = args.find((a) => a.startsWith("--open="));
   if (open) openApp(open.slice(7));
@@ -548,7 +720,7 @@ if (!app.requestSingleInstanceLock()) {
     pollWindows();
     pollTimer = setInterval(pollWindows, 1200);
     const start = process.env.GLASSAI_START_APP;
-    if (start && APPS[start]) {
+    if (start && (APPS[start] || tools.TOOLS[start])) {
       let startArgs = {};
       try {
         startArgs = JSON.parse(process.env.GLASSAI_START_ARGS || "{}");
@@ -578,11 +750,15 @@ if (!app.requestSingleInstanceLock()) {
     setTimeout(async () => {
       fs.mkdirSync(dir, { recursive: true });
       for (const w of BrowserWindow.getAllWindows()) {
-        if (w.isDestroyed() || !w.isVisible()) continue;
+        if (w.isDestroyed() || (!w.isVisible() && !process.env.GLASSAI_SNAPSHOT_ALL)) continue;
         try {
           const image = await w.webContents.capturePage();
           const name = (w.getTitle() || "window").replace(/[^\w-]+/g, "_");
           fs.writeFileSync(path.join(dir, `${name}.png`), image.toPNG());
+          if (w.toolView) {
+            const inner = await w.toolView.webContents.capturePage();
+            fs.writeFileSync(path.join(dir, `${name}.content.png`), inner.toPNG());
+          }
         } catch (err) {
           consoleLog.push(`[snapshot] ${err.message}`);
         }

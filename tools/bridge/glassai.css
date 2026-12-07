@@ -1,0 +1,117 @@
+/* GlassAI skin for the vendored Logbook / Bridge frontends.
+   Imported last from src/main.js; every rule is scoped to html[data-glassai] (set by
+   electron/preload-tool.js), so the browser preview keeps the original look. */
+@import '@fontsource-variable/inter';
+
+html[data-glassai] {
+  --font: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-d: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'DejaVu Sans Mono', 'Cascadia Mono', ui-monospace, monospace;
+  --r: 12px; --r-s: 8px; --r-l: 16px;
+}
+
+html[data-glassai][data-theme='dark'] {
+  --bg: transparent; --bg-2: rgba(255, 255, 255, .04);
+  --side: rgba(255, 255, 255, .04); --panel: rgba(255, 255, 255, .06); --panel-2: rgba(255, 255, 255, .08);
+  --hover: rgba(255, 255, 255, .09); --sel: rgba(59, 130, 246, .22);
+  --line: rgba(255, 255, 255, .10); --line-2: rgba(255, 255, 255, .16);
+  --text: #eef3fb; --muted: #a3b2c9; --faint: #74849d;
+  --acc: #3b82f6; --acc-ink: #ffffff; --acc-soft: rgba(59, 130, 246, .18);
+  --glass: rgba(8, 20, 44, .55); --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  --info: #60a5fa; --info-bg: rgba(59, 130, 246, .14);
+  --blue: #3b82f6; --blue-2: #2563eb;
+}
+html[data-glassai][data-theme='light'] {
+  --bg: transparent; --bg-2: rgba(255, 255, 255, .55);
+  --side: rgba(255, 255, 255, .35); --panel: rgba(255, 255, 255, .55); --panel-2: rgba(255, 255, 255, .68);
+  --hover: rgba(59, 130, 246, .08); --sel: rgba(59, 130, 246, .16);
+  --line: rgba(15, 35, 75, .10); --line-2: rgba(15, 35, 75, .16);
+  --text: #0f1b2e; --muted: #4c5d77; --faint: #7d8ba1;
+  --acc: #2563eb; --acc-ink: #ffffff; --acc-soft: rgba(59, 130, 246, .14);
+  --glass: rgba(255, 255, 255, .62); --shadow: 0 18px 50px rgba(20, 40, 80, .16);
+  --info: #2563eb; --info-bg: rgba(59, 130, 246, .12);
+  --blue: #3b82f6; --blue-2: #2563eb;
+}
+
+/* Transparent shell: the tool sits in a transparent view on top of GlassAI's glass window frame
+   (glass-dark tint + compositor blur). Never paint an opaque page background here. */
+html[data-glassai], html[data-glassai] body,
+html[data-glassai] .app, html[data-glassai] .main, html[data-glassai] .content { background: transparent !important; }
+html[data-glassai] .sidebar { background: rgba(255, 255, 255, .04); border-right: 1px solid var(--line); }
+html[data-glassai] .topbar { background: rgba(255, 255, 255, .03); border-bottom-color: var(--line); }
+html[data-glassai][data-theme='light'] .sidebar { background: rgba(255, 255, 255, .35); }
+html[data-glassai][data-theme='light'] .topbar { background: rgba(255, 255, 255, .25); }
+
+/* Cards and panels: frosted glass, 12–14px radius, soft shadow. */
+html[data-glassai] .panel,
+html[data-glassai] .stat,
+html[data-glassai] .mcard,
+html[data-glassai] .hero,
+html[data-glassai] .tree-pane,
+html[data-glassai] .adapter,
+html[data-glassai] .host,
+html[data-glassai] .plan,
+html[data-glassai] .disk-row {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+}
+html[data-glassai][data-theme='light'] .panel,
+html[data-glassai][data-theme='light'] .stat,
+html[data-glassai][data-theme='light'] .mcard,
+html[data-glassai][data-theme='light'] .hero,
+html[data-glassai][data-theme='light'] .tree-pane,
+html[data-glassai][data-theme='light'] .adapter,
+html[data-glassai][data-theme='light'] .host,
+html[data-glassai][data-theme='light'] .plan,
+html[data-glassai][data-theme='light'] .disk-row { box-shadow: 0 8px 26px rgba(20, 40, 80, .10); }
+html[data-glassai] .hero .stat { background: transparent; border: 0; box-shadow: none; }
+
+/* Frosted surfaces */
+html[data-glassai] .sidebar,
+html[data-glassai] .panel,
+html[data-glassai] .stat,
+html[data-glassai] .mcard,
+html[data-glassai] .machine,
+html[data-glassai] .hero,
+html[data-glassai] .tree-pane,
+html[data-glassai] .adapter,
+html[data-glassai] .host,
+html[data-glassai] .plan,
+html[data-glassai] .callout,
+html[data-glassai] .topbar {
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+html[data-glassai] .drawer,
+html[data-glassai] .modal-card,
+html[data-glassai] .pal-card,
+html[data-glassai] .ctx-menu,
+html[data-glassai] .toast {
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border-color: var(--line-2);
+}
+html[data-glassai][data-theme='dark'] .drawer,
+html[data-glassai][data-theme='dark'] .modal-card,
+html[data-glassai][data-theme='dark'] .pal-card,
+html[data-glassai][data-theme='dark'] .ctx-menu { background: rgba(10, 24, 52, .86); }
+html[data-glassai][data-theme='light'] .drawer,
+html[data-glassai][data-theme='light'] .modal-card,
+html[data-glassai][data-theme='light'] .pal-card,
+html[data-glassai][data-theme='light'] .ctx-menu { background: rgba(255, 255, 255, .9); }
+
+/* Inputs and tables sit on glass too */
+html[data-glassai] input,
+html[data-glassai] select,
+html[data-glassai] textarea { background-color: var(--bg-2); }
+html[data-glassai][data-theme='dark'] select option { background: #0b1f4a; color: var(--text); }
+html[data-glassai] table.grid thead th { background: transparent; }
+html[data-glassai] .btn.primary { background: var(--acc); border-color: var(--acc); }
+html[data-glassai] .nav-item.on { background: var(--sel); color: var(--text); }
+html[data-glassai] pre { background: rgba(0, 0, 0, .18); }
+html[data-glassai][data-theme='light'] pre { background: rgba(255, 255, 255, .6); }
+html[data-glassai] ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, .18); }
+html[data-glassai][data-theme='light'] ::-webkit-scrollbar-thumb { background-color: rgba(15, 35, 75, .18); }

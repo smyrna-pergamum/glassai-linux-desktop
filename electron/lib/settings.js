@@ -23,6 +23,11 @@ const ENGINE_CHOICES = [
 
 const DEFAULT_SETTINGS = {
   dark_theme: true,
+  // Desktop wallpaper: kind "default" (glass orbs + waves) or "image" (a file,
+  // e.g. the PNG SPINNAKER renders under <userData>/spinnaker/).
+  wallpaper: { kind: "default", path: "", style: "fill", source: "" },
+  // Optional accent colour (#rrggbb) applied to the shell; "" keeps the default blue.
+  accent: "",
   display_name: "",
   lang: "TR",
   pinned: { files: true, browser: true, notes: false, settings: false, agent: true },

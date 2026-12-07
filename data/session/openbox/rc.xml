@@ -143,6 +143,9 @@
       <decor>no</decor>
     </application>
     <application title="GlassAI Desktop" type="desktop">
+      <!-- full screen: margins must not shrink the wallpaper layer -->
+      <position force="yes"><x>0</x><y>0</y></position>
+      <size><width>100%</width><height>100%</height></size>
       <layer>below</layer>
       <skip_taskbar>yes</skip_taskbar>
       <focus>no</focus>

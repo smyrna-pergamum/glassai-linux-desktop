@@ -140,23 +140,27 @@ sonra **Kullan** düğmesine tıklayın. 8 GB RAM'de *Qwen3.5 2B* veya *4B* ile 
 
 ## VirtualBox'ta deneme (Windows)
 
-`scripts/vm/` tek komutla bir Ubuntu 24.04 test makinesi kurar ve paketi yükler:
+En hızlı deneme **Linux Mint 22.3 XFCE canlı ISO** ile yapılır (2,9 GB). Sanal diske
+hiçbir şey kurulmaz, parola da gerekmez:
 
 ```powershell
-# 1. Ubuntu 24.04 masaüstü ISO: https://releases.ubuntu.com/24.04/
-.\scripts\vm\create-vm.ps1 -Iso "$HOME\Downloads\ubuntu-24.04.5.1-desktop-amd64.iso"
-#    gözetimsiz kurulum, Guest Additions, 6 GB RAM, 4 CPU, 3D hızlandırma, paylaşılan klasör
-#    giriş bilgileri: %USERPROFILE%\VirtualBox VMs\GlassAI-Test\test-login.txt
-
-# 2. Ubuntu açılıp giriş ekranı geldikten sonra:
-.\scripts\vm\install-glassai.ps1               # release\*.deb dosyasını kopyalar ve kurar
-.\scripts\vm\install-glassai.ps1 -WithOllama   # … Ollama ile birlikte
+# Linux Mint 22.3 XFCE: https://linuxmint.com/download.php
+npm run dist   # ya da yayımlanmış .deb dosyasını release\ içine koyun
+.\scripts\vm\mint-live-test.ps1 -Iso "$HOME\Downloads\linuxmint-22.3-xfce-64bit.iso"
 ```
 
-VM'de giriş ekranındaki dişli simgesinden **GlassAI**'yi seçin. picom'un bulanıklığı
-için 3D hızlandırma gerekir (*Ayarlar → Ekran → 3D hızlandırmayı etkinleştir*; betik
-bunu açar). 3D yoksa oturum `xrender` moduna geçer: saydamlık kalır ama bulanıklık
-olmaz. Grafikler takılırsa `~/.profile` dosyasına `export GLASSAI_SOFTWARE=1` ekleyin.
+Betik `GlassAI-Mint` adlı bir sanal makine oluşturur (4 GB RAM, 4 CPU, 3D hızlandırma,
+`--nat-localhostreachable1 on` ile NAT). `release` klasörünü `http://10.0.2.2:8765`
+adresinden sunar ve kurulum komutlarını canlı oturuma yazar. Ardından LightDM doğrudan
+**GlassAI** oturumuyla yeniden açılır. Makine kapanınca canlı sistem silinir.
+
+Kalıcı bir Ubuntu 24.04 makinesi için `scripts/vm/create-vm.ps1` ve
+`scripts/vm/install-glassai.ps1` hâlâ duruyor. Ubuntu kurulumu son adımda bir hata
+raporu penceresinin arkasında takılabilir; o durumda Mint yolu daha kolay.
+
+picom'un bulanıklığı için 3D hızlandırma gerekir. 3D yoksa oturum `xrender` moduna
+geçer: saydamlık kalır ama bulanıklık olmaz. Grafikler takılırsa `~/.profile`
+dosyasına `export GLASSAI_SOFTWARE=1` ekleyin.
 
 ---
 
@@ -169,8 +173,8 @@ npm install          # Electron, Tailwind, Lucide, Inter (ui/vendor'a kopyalanı
 npm start            # CSS'i derle, uygulama modunda çalıştır
 npm test             # Node birim testleri
 python3 -m pytest    # Python ajan testleri
-npm run dist         # release/GlassAI-Desktop-*.AppImage ve *.deb (Linux'ta)
-```
+npm run dist   # ya da yayımlanmış .deb dosyasını release\ içine koyun
+.\scripts\vm\mint-live-test.ps1 -Iso "$HOME\Downloads\linuxmint-22.3-xfce-64bit.iso"
 
 | Değişken | Anlamı |
 | --- | --- |

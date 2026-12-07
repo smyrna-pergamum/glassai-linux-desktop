@@ -78,6 +78,18 @@
           ).join("")}
         </div>
       </div>
+      <div class="px-5 pb-2">
+        <div class="text-xs font-semibold text-slate-300 mb-2">Sistem Araçları</div>
+        <div class="grid grid-cols-4 gap-1.5">
+          ${Object.entries(G.TOOL_META)
+            .map(
+              ([id, m]) => `<button data-cmd='["shell:open","${id}"]' class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-white/10 text-left transition" title="${esc(m.title)} — ${esc(m.subtitle)}">
+                <div class="w-7 h-7 shrink-0 rounded-lg bg-gradient-to-br ${m.tile} flex items-center justify-center keep-white"><i data-lucide="${m.icon}" class="w-3.5 h-3.5 text-white"></i></div>
+                <div class="min-w-0 leading-tight"><div class="text-[11px] text-slate-100 truncate">${esc(m.title)}</div><div class="text-[9px] text-slate-400 truncate">${esc(m.subtitle)}</div></div></button>`
+            )
+            .join("")}
+        </div>
+      </div>
       <div class="px-5 flex items-center justify-between">
         <span class="text-xs font-semibold text-slate-300">Tüm Uygulamalar</span>
         <span class="text-[10px] text-slate-400">${list.length} uygulama</span>
@@ -145,11 +157,13 @@
           <div class="min-w-0"><div class="text-xs font-semibold text-white">AI Asistan'a sor</div><div class="text-[11px] text-slate-300 truncate">${esc(q)}</div></div>
           <span class="ml-auto text-[10px] text-slate-400">Enter</span></button>`);
       }
-      const own = Object.entries(G.APP_META).filter(([, m]) => !needle || m.title.toLocaleLowerCase("tr").includes(needle));
+      const own = Object.entries(G.APP_META).filter(
+        ([, m]) => (!needle && !m.tool) || (needle && `${m.title} ${m.subtitle || ""}`.toLocaleLowerCase("tr").includes(needle))
+      );
       for (const [id, m] of own) {
         rows.push(`<button data-cmd='["shell:open","${id}"]' class="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-white/10 text-left">
           <div class="w-8 h-8 rounded-lg bg-gradient-to-br ${m.tile} flex items-center justify-center keep-white"><i data-lucide="${m.icon}" class="w-4 h-4 text-white"></i></div>
-          <span class="text-xs text-slate-100">${esc(m.title)}</span><span class="ml-auto text-[10px] text-slate-500">GlassAI</span></button>`);
+          <span class="text-xs text-slate-100">${esc(m.title)}</span>${m.subtitle ? `<span class="text-[10px] text-slate-400">${esc(m.subtitle)}</span>` : ""}<span class="ml-auto text-[10px] text-slate-500">GlassAI</span></button>`);
       }
       const found = list.filter((a) => needle && `${a.name} ${a.comment} ${a.keywords}`.toLocaleLowerCase("tr").includes(needle)).slice(0, 8);
       for (const a of found) {

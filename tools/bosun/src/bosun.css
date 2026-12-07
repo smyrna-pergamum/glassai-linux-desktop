@@ -1,0 +1,78 @@
+/* Bosun Device Manager — additions on top of the shared Bridge design system (styles.css). */
+:root { --teal-2: #14a39a; }
+[data-theme='dark'] { --acc: #3ec6c0; --acc-soft: #123638; --sel: #15403f; }
+[data-theme='light'] { --acc: #0d8a86; --acc-soft: #dff4f2; --sel: #d3efec; }
+.brand-logo { filter: drop-shadow(0 4px 10px rgba(20, 160, 150, .35)); }
+
+/* ── Device workspace: tree + detail ────────────────── */
+.dm { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.dm-tree { display: flex; flex-direction: column; height: calc(100vh - 196px); min-height: 360px; }
+.dm-tree .panel-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 8px; }
+.dm-detail { position: sticky; top: 0; max-height: calc(100vh - 196px); overflow: auto; }
+.dm-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.dm-tools .tbl-search { flex: 1 1 200px; width: auto; min-width: 0; }
+.dm-tools .seg { flex-shrink: 0; }
+.tree { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); padding: 4px; outline: none; }
+.trow { display: flex; align-items: center; gap: 6px; height: 28px; padding-right: 8px; border-radius: 6px; cursor: default; white-space: nowrap; min-width: 0; user-select: none; }
+.trow:hover { background: var(--hover); }
+.trow.sel { background: var(--sel); }
+.tree:focus-visible .trow.sel { box-shadow: inset 0 0 0 1px var(--acc); }
+.trow .tw { width: 18px; height: 18px; display: grid; place-items: center; border: 0; background: none; color: var(--faint); cursor: pointer; padding: 0; flex-shrink: 0; border-radius: 4px; }
+.trow .tw:hover { color: var(--text); background: var(--line); }
+.trow .tw .ico { width: 13px; height: 13px; transition: transform .12s; }
+.trow .tw.open .ico { transform: rotate(90deg); }
+.trow .tw.leaf { visibility: hidden; }
+.trow .dico { position: relative; width: 18px; height: 18px; color: var(--acc); flex-shrink: 0; }
+.trow .dico .ico { width: 18px; height: 18px; vertical-align: 0; }
+.trow .dico .badge { position: absolute; right: -4px; bottom: -3px; width: 11px; height: 11px; border-radius: 50%; display: grid; place-items: center; font: 800 8px/1 var(--font); color: #fff; border: 1.5px solid var(--bg-2); }
+.badge.problem { background: var(--bad); } .badge.disabled { background: var(--faint); } .badge.notPresent { background: transparent; }
+.trow .tname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.trow .tcnt { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.trow.group .tname { font-weight: 600; }
+.trow.ghost .tname, .trow.ghost .dico { opacity: .5; }
+.trow.problem .tname { color: var(--bad); }
+.trow mark { background: color-mix(in srgb, var(--amber) 35%, transparent); color: inherit; border-radius: 3px; }
+.tree-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--faint); flex-wrap: wrap; }
+
+.dhead { display: flex; gap: 14px; align-items: flex-start; }
+.dhead-ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--acc-soft); color: var(--acc); flex-shrink: 0; }
+.dhead-ico .ico { width: 24px; height: 24px; }
+.dhead h2 { font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+.dhead small { color: var(--muted); }
+.dhead > div { min-width: 0; flex: 1; }
+.dtags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.dactions { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
+.idlist { display: flex; flex-direction: column; gap: 4px; }
+.idlist code { display: block; padding: 5px 8px; overflow-wrap: anywhere; white-space: normal; }
+.prop-pick { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; } .prop-pick select { flex: 1 1 220px; min-width: 0; }
+.prop-val { min-height: 80px; }
+.chain { display: flex; flex-direction: column; gap: 2px; }
+.chain button { display: flex; gap: 8px; align-items: center; border: 0; background: none; padding: 5px 6px; border-radius: 6px; cursor: pointer; text-align: left; color: var(--muted); min-width: 0; }
+.chain button:hover { background: var(--hover); color: var(--text); }
+.chain button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.chain button .ico { color: var(--acc); }
+.callout .remedy { display: block; margin-top: 4px; color: var(--text); }
+.detail-empty { padding: 50px 20px; }
+
+/* ── Overview ───────────────────────────────────────── */
+.ov-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); }
+.stat.click { cursor: pointer; } .stat.click:hover { border-color: var(--acc); }
+.attn { display: flex; flex-direction: column; }
+.attn button { display: flex; gap: 10px; align-items: center; padding: 8px 6px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; cursor: pointer; border-radius: 6px; min-width: 0; }
+.attn button:hover { background: var(--hover); } .attn button:last-child { border-bottom: 0; }
+.attn button > span:not(.tag) { flex: 1; min-width: 0; } .attn .tag { flex-shrink: 0; } .attn b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attn small { display: block; color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attn .ico { color: var(--bad); }
+.hero-src { display: flex; gap: 6px; flex-wrap: wrap; }
+.about-card { display: flex; gap: 16px; align-items: center; } .about-card img { width: 64px; height: 64px; } .about-card b { font-size: 16px; display: block; }
+
+@media (max-width: 1400px) { .ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Below this width the detail pane moves into the drawer. */
+@media (max-width: 1180px) {
+  .dm { grid-template-columns: minmax(0, 1fr); }
+  .dm-detail { display: none; }
+}
+@media (max-width: 720px) {
+  .ov-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dm-tree { height: calc(100vh - 230px); }
+}

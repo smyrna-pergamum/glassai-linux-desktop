@@ -280,3 +280,24 @@ select.glass-select {
 select.glass-select option { background: #0f172a; color: #e2e8f0; }
 .theme-light select.glass-select { background-color: rgba(255,255,255,0.7); }
 .theme-light select.glass-select option { background: #fff; color: #0f172a; }
+
+/* ---- wallpaper image + accent colour (settings.wallpaper / settings.accent) ---- */
+:root {
+  --glass-accent: #3b82f6;
+  --glass-accent-rgb: 59 130 246;
+}
+#wallpaper-image {
+  background-color: #000;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+#wallpaper-image[data-style="fit"] { background-size: contain; }
+#wallpaper-image[data-style="stretch"] { background-size: 100% 100%; }
+#wallpaper-image[data-style="center"] { background-size: auto; }
+body.has-wallpaper-image::before { display: none; }
+body.has-wallpaper-image [data-orb],
+body.has-wallpaper-image #waves { display: none; }
+::selection { background: rgb(var(--glass-accent-rgb) / 0.35); }
+.accent-text { color: var(--glass-accent); }
+.accent-ring:focus-visible { outline: 2px solid var(--glass-accent); outline-offset: 2px; }

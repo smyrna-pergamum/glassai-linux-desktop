@@ -1,0 +1,104 @@
+/* GlassAI skin for Muster Task Manager.
+   Loaded last; every rule is scoped to html[data-glassai] (set by electron/preload-tool.js),
+   so the stock look is untouched in a plain browser. Only colours, surfaces and type change —
+   the layout is Muster's own.
+   The page sits in a transparent view inside GlassAI's glass tool frame: html/body are
+   transparent (preload) and so is every full-size container here, so the frame tint and
+   picom's blur show through. No background gradient is painted. */
+@import '@fontsource-variable/inter';
+
+html[data-glassai] {
+  --font: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-d: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Mono', ui-monospace, monospace;
+  --blue: #3b82f6; --blue-2: #2563eb; --teal: #22d3ee;
+  --r-l: 14px; --r: 12px;
+  --glass-blur: blur(16px) saturate(140%);
+}
+
+/* ── dark (default GlassAI look) ─────────────────────────────── */
+html[data-glassai][data-theme='dark'] {
+  --bg: transparent; --bg-2: rgba(255, 255, 255, .04); --side: rgba(255, 255, 255, .04);
+  --panel: rgba(255, 255, 255, .06); --panel-2: rgba(255, 255, 255, .08); --hover: rgba(255, 255, 255, .08); --sel: rgba(59, 130, 246, .22);
+  --line: rgba(255, 255, 255, .10); --line-2: rgba(255, 255, 255, .16); --text: #e8f0ff; --muted: #a3b4d4; --faint: #7488ad;
+  --acc: #3b82f6; --acc-ink: #fff; --acc-soft: rgba(59, 130, 246, .20); --glass: rgba(255, 255, 255, .03);
+  --shadow: 0 10px 30px rgba(0, 0, 20, .28);
+  --info: #60a5fa; --info-bg: rgba(59, 130, 246, .14); --mut-bg: rgba(255, 255, 255, .07);
+  --float: rgba(12, 28, 64, .88);
+}
+
+/* ── light ───────────────────────────────────────────────────── */
+html[data-glassai][data-theme='light'] {
+  --bg: transparent; --bg-2: rgba(15, 40, 90, .05); --side: rgba(255, 255, 255, .35);
+  --panel: rgba(255, 255, 255, .55); --panel-2: rgba(255, 255, 255, .68); --hover: rgba(59, 130, 246, .08); --sel: rgba(59, 130, 246, .16);
+  --line: rgba(15, 40, 90, .12); --line-2: rgba(15, 40, 90, .18); --text: #0f1d36; --muted: #3f5274; --faint: #6f7f9b;
+  --acc: #2563eb; --acc-ink: #fff; --acc-soft: rgba(37, 99, 235, .12); --glass: rgba(255, 255, 255, .25);
+  --shadow: 0 8px 24px rgba(20, 40, 90, .12);
+  --info: #2563eb; --info-bg: rgba(37, 99, 235, .10); --mut-bg: rgba(15, 40, 90, .06);
+  --float: rgba(255, 255, 255, .93);
+}
+
+html[data-glassai] body { font-family: var(--font); letter-spacing: -.005em; }
+
+/* full-size containers stay see-through */
+html[data-glassai] .app,
+html[data-glassai] .main,
+html[data-glassai] .content { background: transparent; }
+html[data-glassai] .sidebar { background: var(--side); }
+html[data-glassai] .topbar { background: var(--glass); backdrop-filter: none; }
+
+/* glass cards and panels */
+html[data-glassai] .panel,
+html[data-glassai] .stat,
+html[data-glassai] .mcard,
+html[data-glassai] .hero,
+html[data-glassai] .machine,
+html[data-glassai] .tbl-wrap,
+html[data-glassai] .cmd,
+html[data-glassai] .live-pill {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+html[data-glassai] .panel,
+html[data-glassai] .stat,
+html[data-glassai] .mcard,
+html[data-glassai] .hero { box-shadow: var(--shadow); }
+html[data-glassai] .hero {
+  background: radial-gradient(120% 140% at 0% 0%, rgba(34, 211, 238, .14), transparent 55%), radial-gradient(90% 120% at 100% 100%, rgba(59, 130, 246, .14), transparent 60%), var(--panel);
+}
+/* Inter is a little wider than Segoe UI: keep the hero figures from clipping */
+html[data-glassai] .hero .stat { backdrop-filter: none; box-shadow: none; overflow: visible; }
+
+/* floating layers need an almost opaque surface to stay readable */
+html[data-glassai] .drawer,
+html[data-glassai] .modal-card,
+html[data-glassai] .pal-card,
+html[data-glassai] .ctx-menu,
+html[data-glassai] .toast {
+  background: var(--float);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+html[data-glassai] thead th { background: var(--float); }
+
+/* accent: blue → cyan */
+html[data-glassai] .btn.primary {
+  background: linear-gradient(120deg, #3b82f6, #22d3ee);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(34, 211, 238, .22);
+}
+html[data-glassai] .nav-item.on::before { background: linear-gradient(180deg, #3b82f6, #22d3ee); }
+html[data-glassai] .nav-item.on .ico { color: #22d3ee; }
+html[data-glassai][data-theme='light'] .nav-item.on .ico { color: #2563eb; }
+html[data-glassai] .brand-logo { filter: drop-shadow(0 4px 12px rgba(34, 211, 238, .35)); }
+html[data-glassai] .brand-text b span { color: #22d3ee; }
+html[data-glassai][data-theme='light'] .brand-text b span { color: #2563eb; }
+html[data-glassai] input,
+html[data-glassai] select,
+html[data-glassai] textarea { background-color: var(--panel); }
+html[data-glassai] select option { background: #0b1f4a; }
+html[data-glassai][data-theme='light'] select option { background: #fff; }
+
+html[data-glassai] ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, .14); }
+html[data-glassai][data-theme='light'] ::-webkit-scrollbar-thumb { background-color: rgba(15, 40, 90, .18); }

@@ -40,6 +40,16 @@
     const dark = settings ? settings.dark_theme !== false : true;
     document.documentElement.classList.toggle("theme-dark", dark);
     document.documentElement.classList.toggle("theme-light", !dark);
+    // accent colour from a SPINNAKER theme (settings.accent = #rrggbb), every shell window
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec((settings && settings.accent) || "");
+    const rootStyle = document.documentElement.style;
+    if (m) {
+      rootStyle.setProperty("--glass-accent", settings.accent);
+      rootStyle.setProperty("--glass-accent-rgb", m.slice(1).map((h) => parseInt(h, 16)).join(" "));
+    } else {
+      rootStyle.removeProperty("--glass-accent");
+      rootStyle.removeProperty("--glass-accent-rgb");
+    }
     document.dispatchEvent(new CustomEvent("glass:theme", { detail: { dark } }));
   };
   G.saveSettings = async (mutator) => {
@@ -152,4 +162,17 @@
     notes: { title: "Notlar", icon: "sticky-note", tile: "from-amber-400 to-orange-500", color: "text-orange-400" },
     settings: { title: "Ayarlar", icon: "settings", tile: "from-slate-400 to-slate-600", color: "text-slate-300" },
   };
+
+  // bundled system tools (electron/tools/index.js); opened like apps, own windows
+  G.TOOL_META = {
+    muster: { title: "Muster", subtitle: "Görev Yöneticisi", icon: "activity", tile: "from-emerald-400 to-teal-600", color: "text-emerald-400" },
+    binnacle: { title: "Binnacle", subtitle: "Kaynak Yöneticisi", icon: "gauge", tile: "from-cyan-400 to-violet-600", color: "text-cyan-300" },
+    navarch: { title: "NAVARCH", subtitle: "Sistem Özellikleri", icon: "monitor-cog", tile: "from-sky-400 to-blue-700", color: "text-sky-400" },
+    bosun: { title: "Bosun", subtitle: "Aygıt Yöneticisi", icon: "cpu", tile: "from-teal-300 to-cyan-700", color: "text-teal-300" },
+    bridge: { title: "Bridge", subtitle: "Bilgisayar Yönetimi", icon: "server-cog", tile: "from-blue-400 to-indigo-700", color: "text-blue-300" },
+    logbook: { title: "Logbook", subtitle: "Ayar Defteri", icon: "book-key", tile: "from-amber-300 to-orange-600", color: "text-amber-300" },
+    spinnaker: { title: "SPINNAKER", subtitle: "Tema Stüdyosu", icon: "palette", tile: "from-pink-400 to-purple-600", color: "text-pink-300" },
+    heliograph: { title: "Heliograph", subtitle: "Ekran Klavyesi", icon: "keyboard", tile: "from-yellow-300 to-amber-600", color: "text-yellow-300" },
+  };
+  for (const [id, m] of Object.entries(G.TOOL_META)) G.APP_META[id] = { ...m, tool: true };
 })();

@@ -1,0 +1,83 @@
+/* GlassAI skin for Binnacle.
+   Imported last from src/main.js; every rule is scoped to html[data-glassai] (set by
+   electron/preload-tool.js), so the stock look is untouched in a plain browser.
+   Only colours, surfaces and type change — the layout is Binnacle's own.
+   The page sits in a transparent view inside GlassAI's glass tool frame: html/body are
+   transparent (preload) and so is every full-size container here, so the frame tint and
+   picom's blur show through. No background gradient is painted. */
+@import '@fontsource-variable/inter';
+
+html[data-glassai] {
+  --glass-blur: blur(16px) saturate(140%);
+  --radius: 14px;
+}
+
+/* ── dark (default GlassAI look) ─────────────────────────────── */
+html[data-glassai]:not([data-theme=light]) {
+  --bg: transparent; --panel: rgba(255, 255, 255, .06); --panel2: rgba(255, 255, 255, .045); --raise: rgba(255, 255, 255, .10);
+  --line: rgba(255, 255, 255, .10); --line2: rgba(255, 255, 255, .16); --text: #e8f0ff; --muted: #a3b4d4; --faint: #7488ad;
+  --brand: #22d3ee; --brand2: #3b82f6;
+  --s1: #22d3ee; --s2: #8b7cf6; --s3: #f0a640; --s4: #f06292;
+  --info: #60a5fa;
+  --shadow: 0 10px 30px rgba(0, 0, 20, .28);
+  --side: rgba(255, 255, 255, .04);
+  --bar: rgba(255, 255, 255, .03);
+  --float: rgba(12, 28, 64, .88);
+}
+
+/* ── light ───────────────────────────────────────────────────── */
+html[data-glassai][data-theme=light] {
+  --bg: transparent; --panel: rgba(255, 255, 255, .55); --panel2: rgba(255, 255, 255, .45); --raise: rgba(255, 255, 255, .8);
+  --line: rgba(15, 40, 90, .12); --line2: rgba(15, 40, 90, .18); --text: #0f1d36; --muted: #3f5274; --faint: #6f7f9b;
+  --brand: #0891b2; --brand2: #2563eb;
+  --s1: #0891b2; --s2: #6d4fd6; --s3: #b06d00; --s4: #c2386e;
+  --info: #2563eb;
+  --shadow: 0 8px 24px rgba(20, 40, 90, .10);
+  --side: rgba(255, 255, 255, .35);
+  --bar: rgba(255, 255, 255, .25);
+  --float: rgba(255, 255, 255, .93);
+}
+
+html[data-glassai] body { font-family: 'Inter Variable', 'Inter', system-ui, sans-serif; letter-spacing: -.005em; }
+
+/* full-size containers stay see-through */
+html[data-glassai] .shell,
+html[data-glassai] .main,
+html[data-glassai] .view-wrap { background: transparent; }
+html[data-glassai] .sidebar { background: var(--side); }
+html[data-glassai] .topbar { background: var(--bar); }
+
+/* glass cards and panels */
+html[data-glassai] .panel {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+/* floating layers need an almost opaque surface to stay readable */
+html[data-glassai] .modal,
+html[data-glassai] .ctx,
+html[data-glassai] .toast,
+html[data-glassai] .tooltip {
+  background: var(--float);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+html[data-glassai] .modal-back { background: rgba(2, 8, 24, .45); }
+html[data-glassai] thead th { background: var(--float); }
+
+/* accent: blue → cyan */
+html[data-glassai] .btn.primary {
+  background: linear-gradient(120deg, #3b82f6, #22d3ee);
+  box-shadow: 0 6px 18px rgba(34, 211, 238, .22);
+}
+html[data-glassai] .nav.active { box-shadow: inset 3px 0 #22d3ee; }
+html[data-glassai][data-theme=light] .nav.active { box-shadow: inset 3px 0 #2563eb; }
+html[data-glassai] input,
+html[data-glassai] select,
+html[data-glassai] textarea { background-color: var(--panel2); }
+html[data-glassai] select option { background: #0b1f4a; }
+html[data-glassai][data-theme=light] select option { background: #fff; }
+
+html[data-glassai] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-glassai] ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .14); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+html[data-glassai][data-theme=light] ::-webkit-scrollbar-thumb { background-color: rgba(15, 40, 90, .18); }

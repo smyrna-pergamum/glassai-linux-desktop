@@ -3,7 +3,7 @@
   "use strict";
   const { $, call, on, esc } = G;
 
-  const OWN = ["files", "agent", "notes", "settings"];
+  const OWN = ["files", "agent", "notes", "settings", ...Object.keys(G.TOOL_META)];
   let states = {};
   let focused = null;
   let windows = [];
@@ -208,7 +208,7 @@
     document.addEventListener("glass:theme", adaptWidgetColor);
 
     $("#start-btn").addEventListener("click", () =>
-      call("shell:popup", { kind: "start", width: 520, height: 600, anchor: G.screenRect($("#start-btn")) })
+      call("shell:popup", { kind: "start", width: 560, height: 700, anchor: G.screenRect($("#start-btn")) })
     );
     $("#ai-btn").addEventListener("click", () => call("shell:toggle", "ai"));
     $("#ai-btn").addEventListener("contextmenu", (e) => {

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:" />
+    <title>Heliograph — Ekran Klavyesi</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="frame">
+      <div id="kb" role="application" aria-label="Ekran klavyesi">
+        <header id="toolbar">
+          <button class="tb" data-act="helm" title="Tema" aria-label="Tema"><span class="ic">◐</span><span>Helm</span></button>
+          <button class="tb" data-act="grid" title="Tuş dizilimi (ANSI / ISO)"><span class="ic">▦</span><span data-grid>Auto</span></button>
+          <div id="label"><span id="status"></span><b>HELIOGRAPH</b></div>
+          <button class="tb win" data-act="min" title="Simge durumuna küçült" aria-label="Küçült">—</button>
+          <button class="tb win close" data-act="close" title="Kapat" aria-label="Kapat">✕</button>
+        </header>
+        <div id="keys"></div>
+        <div id="panel" hidden></div>
+        <i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i>
+      </div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

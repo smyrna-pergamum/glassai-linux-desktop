@@ -1,0 +1,88 @@
+/* GlassAI integration for NAVARCH. Active only under the GlassAI shell.
+   The page sits in a transparent view over GlassAI's glass frame (which draws the
+   title bar): html/body are transparent (preload-tool.js), so no backdrop is painted
+   here and every shell container is translucent. Cards are GlassAI glass. */
+
+html[data-glassai] {
+  --font: 'Inter Variable', Inter, system-ui, sans-serif;
+  --accent: #3b82f6;
+  --accent-2: #22d3ee;
+  --r: 13px;
+  --top: 52px;
+}
+
+html[data-glassai][data-theme='dark'] {
+  --bg: transparent;
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-flat: rgba(255, 255, 255, 0.06);
+  --glass-strong: rgba(10, 22, 50, 0.92);
+  --line: rgba(255, 255, 255, 0.10);
+  --line-2: rgba(255, 255, 255, 0.08);
+  --chip: rgba(255, 255, 255, 0.08);
+  --hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
+}
+
+html[data-glassai][data-theme='light'] {
+  --bg: transparent;
+  --text: #0b1838;
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-flat: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.94);
+  --line: rgba(20, 40, 90, 0.12);
+  --line-2: rgba(20, 40, 90, 0.08);
+  --chip: rgba(20, 60, 160, 0.07);
+  --hi: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow: 0 10px 30px -20px rgba(20, 40, 90, 0.35);
+}
+
+/* no painted backdrop: the frame's tint and picom's blur show through */
+html[data-glassai] .backdrop { display: none; }
+html[data-glassai] body,
+html[data-glassai] #app,
+html[data-glassai] #content { background: transparent; }
+
+/* shell bars: barely tinted */
+html[data-glassai] .top { background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid var(--line-2); }
+html[data-glassai] .side { background: rgba(255, 255, 255, 0.04); border-right: 1px solid var(--line-2); }
+html[data-glassai] .bottom { background: rgba(255, 255, 255, 0.03); border-top: 1px solid var(--line-2); }
+html[data-glassai][data-theme='light'] .top,
+html[data-glassai][data-theme='light'] .bottom { background: rgba(255, 255, 255, 0.35); }
+html[data-glassai][data-theme='light'] .side { background: rgba(255, 255, 255, 0.4); }
+
+/* cards and panels */
+html[data-glassai] .card,
+html[data-glassai] .side-brand {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: var(--hi), var(--shadow);
+}
+html[data-glassai] .card::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%); }
+html[data-glassai] .glassy,
+html[data-glassai] .card,
+html[data-glassai] .side,
+html[data-glassai] .top,
+html[data-glassai] .bottom,
+html[data-glassai] .side-brand {
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+/* menus and dialogs float over content: denser glass for legibility */
+html[data-glassai] .menu,
+html[data-glassai] dialog {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+
+/* active nav item in GlassAI blue */
+html[data-glassai] .nav.on {
+  background: linear-gradient(120deg, rgba(59, 130, 246, 0.9), rgba(34, 211, 238, 0.55));
+  border-color: rgba(147, 197, 253, 0.45);
+  box-shadow: 0 8px 22px -10px rgba(59, 130, 246, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* the GlassAI frame draws the window controls */
+html[data-glassai] .winctl { display: none !important; }
+html[data-glassai] .top-r { padding-right: 16px; }

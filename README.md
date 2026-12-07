@@ -145,23 +145,26 @@ then **Kullan**. On 8 GB RAM, start with *Qwen3.5 2B* or *4B*.
 
 ## Try it in VirtualBox (Windows host)
 
-`scripts/vm/` creates an Ubuntu 24.04 test VM with one command and installs the package:
+The quickest test uses the **Linux Mint 22.3 XFCE live ISO** (2.9 GB). Nothing is installed to a virtual disk and no password is needed:
 
 ```powershell
-# 1. Ubuntu 24.04 desktop ISO: https://releases.ubuntu.com/24.04/
-.\scripts\vm\create-vm.ps1 -Iso "$HOME\Downloads\ubuntu-24.04.5.1-desktop-amd64.iso"
-#    unattended install, Guest Additions, 6 GB RAM, 4 CPUs, 3D acceleration, shared folder
-#    login data: %USERPROFILE%\VirtualBox VMs\GlassAI-Test\test-login.txt
-
-# 2. once Ubuntu has booted to the login screen:
-.\scripts\vm\install-glassai.ps1               # copies release\*.deb and installs it
-.\scripts\vm\install-glassai.ps1 -WithOllama   # … and Ollama
+# Linux Mint 22.3 XFCE: https://linuxmint.com/download.php
+npm run dist   # or copy a released .deb into release\
+.\scripts\vm\mint-live-test.ps1 -Iso "$HOME\Downloads\linuxmint-22.3-xfce-64bit.iso"
 ```
 
-In the VM, choose **GlassAI** with the gear icon on the login screen. picom's blur
-needs 3D acceleration (*Settings → Display → Enable 3D Acceleration*, already set by
-the script). Without it the session falls back to `xrender`: still translucent, but
-without blur. If the VM's graphics stutter, add `export GLASSAI_SOFTWARE=1` to `~/.profile`.
+The script creates the VM `GlassAI-Mint` (4 GB RAM, 4 CPUs, 3D acceleration, NAT with
+`--nat-localhostreachable1 on`). It serves `release` at `http://10.0.2.2:8765` and types
+the install commands into the live session. LightDM then restarts straight into the
+**GlassAI** session. When the VM powers off, the live system is gone.
+
+For a permanent Ubuntu 24.04 VM, `scripts/vm/create-vm.ps1` and
+`scripts/vm/install-glassai.ps1` still exist. The Ubuntu installer can stop at the
+last step behind an error-report dialog; in that case the Mint route is simpler.
+
+picom's blur needs 3D acceleration. Without it the session falls back to `xrender`:
+still translucent, but without blur. If the graphics stutter, add
+`export GLASSAI_SOFTWARE=1` to `~/.profile`.
 
 ---
 
@@ -174,8 +177,8 @@ npm install          # Electron, Tailwind, Lucide, Inter (copied to ui/vendor)
 npm start            # build CSS and run in app mode
 npm test             # Node unit tests
 python3 -m pytest    # Python agent tests
-npm run dist         # release/GlassAI-Desktop-*.AppImage and *.deb (on Linux)
-```
+npm run dist   # or copy a released .deb into release\
+.\scripts\vm\mint-live-test.ps1 -Iso "$HOME\Downloads\linuxmint-22.3-xfce-64bit.iso"
 
 Useful variables:
 

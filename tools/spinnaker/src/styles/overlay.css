@@ -1,0 +1,57 @@
+/* Desktop module windows: transparent, nothing but the themed piece. */
+html, body { margin: 0; background: transparent !important; overflow: hidden; height: 100%; }
+#app { height: 100%; }
+.ov { width: 100%; height: 100%; -webkit-font-smoothing: antialiased; user-select: none; }
+.ov .dk-tip { display: none; }
+
+.ov-dock { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
+.ov-dock.pos-right { justify-content: flex-end; }
+.ov-dock.pos-left { justify-content: flex-start; }
+.ov-dock.pos-bottom { align-items: flex-end; }
+
+.ov-island { width: 100%; height: 100%; display: flex; justify-content: center; align-items: flex-start; padding: 6px 10px 10px; box-sizing: border-box; }
+.ov-island .island:not(.open) { cursor: default; }
+.ov-island.open .island { width: 100%; animation: grow .18s ease-out; }
+@keyframes grow { from { transform: scale(.92); opacity: .6 } to { transform: none; opacity: 1 } }
+
+.ov-clock, .ov-widgets { width: 100%; height: 100%; display: grid; place-items: center; box-sizing: border-box; padding: 12px; }
+/* Room for the panel shadow, so it fades out instead of being cut at the window edge. */
+.ov-clock { width: max-content; height: max-content; padding: 30px 40px 60px; }
+.ov-widgets { place-items: start center; }
+.unlocked { outline: 2px dashed rgba(var(--accent-rgb), .9); outline-offset: -4px; border-radius: 16px; cursor: move; background: rgba(var(--accent-rgb), .08); }
+.unlocked * { pointer-events: none; }
+
+.ov-standby { position: fixed; inset: 0; background-size: cover; background-position: center; display: grid; place-items: center; cursor: none; }
+.sb-shade { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(0,0,0,.15), rgba(0,0,0,.6)); }
+.sb-clock { position: relative; transform: scale(1.6); }
+.sb-clock .clk-big .time, .sb-clock .clk-serif .time { color: #fff; }
+.sb-media { position: absolute; bottom: 8vh; display: flex; align-items: center; gap: 14px; padding: 12px 18px 12px 12px; font-size: 15px; max-width: 520px; }
+.sb-media img { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; }
+.sb-media div { display: flex; flex-direction: column; min-width: 0; }
+.sb-media b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-hint { position: absolute; bottom: 3vh; color: rgba(255,255,255,.6); font: 13px var(--font-body); }
+
+/* Live wallpaper and weather widget windows */
+.ov.live { position: fixed; inset: 0; background: var(--bg); }
+.live-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ov-weather { padding: 12px; }
+
+/* Dock auto-hide: a slim handle on the edge, the dock slides out on hover. */
+.ov-dock { position: relative; }
+.ov-dock .dk-handle { display: none; }
+.ov-dock.collapsed .dock { visibility: hidden; position: absolute; }
+.ov-dock.collapsed { padding: 0; }
+.ov-dock.collapsed .dk-handle { display: block; position: absolute; border-radius: 99px; background: rgba(var(--accent-rgb), .85); box-shadow: 0 0 10px rgba(var(--accent-rgb), .6); }
+.ov-dock.pos-right.collapsed .dk-handle, .ov-dock.pos-left.collapsed .dk-handle { width: 4px; top: 20%; bottom: 20%; left: 2px; }
+.ov-dock.pos-bottom.collapsed .dk-handle { height: 4px; left: 20%; right: 20%; top: 2px; }
+.ov-dock:not(.collapsed) .dock { animation: dkin .16s ease-out; }
+@keyframes dkin { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.live-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+.ov.live.has-video .live-video { opacity: 1; }
+.ov-dw { width: 100%; height: 100%; padding: 6px; box-sizing: border-box; }
+
+/* The island keeps a readable background over any wallpaper; the opacity
+   is set in Desktop > Dynamic island. */
+.ov-island .island { background: rgba(var(--surface-rgb), var(--isl-a, .94)); }
+.ov-island .island .sp-panel { background: rgba(var(--surface-rgb), calc(var(--isl-a, .94) * .6)); }
+.isl-city { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

@@ -1,0 +1,74 @@
+/* GlassAI skin for SPINNAKER. The studio sits in a transparent view on
+   GlassAI's glass tool frame (title bar + window buttons come from the
+   frame), so the page is transparent and its panels are frosted glass.
+   SPINNAKER's own layout, colours and accents stay as they are.
+   Scoped to html[data-glassai] (set by preload-tool.js), so the plain
+   browser / desktop module windows keep the original look. */
+
+html[data-glassai] {
+  --s-bg: transparent;
+  --s-panel: rgba(255, 255, 255, 0.06);
+  --s-panel2: rgba(255, 255, 255, 0.09);
+  --s-line: rgba(255, 255, 255, 0.10);
+  --s-r: 14px;
+  --g-field: rgba(255, 255, 255, 0.05);
+  --g-hover: rgba(255, 255, 255, 0.10);
+  --g-blur: blur(16px);
+}
+
+/* the frame draws the title bar and window buttons */
+html[data-glassai] .titlebar { display: none; }
+html[data-glassai] .app { grid-template-rows: 1fr; background: transparent; }
+html[data-glassai] .side { background: rgba(255, 255, 255, 0.03); border-right-color: var(--s-line); }
+html[data-glassai] .content { background: transparent; }
+html[data-glassai] .nav:hover { background: var(--g-hover); }
+
+/* frosted panels */
+html[data-glassai] .card,
+html[data-glassai] .tcard,
+html[data-glassai] .wtile,
+html[data-glassai] .side .current {
+  background: var(--s-panel);
+  border: 1px solid var(--s-line);
+  backdrop-filter: var(--g-blur);
+  border-radius: var(--s-r);
+}
+html[data-glassai] .card { border-radius: 14px; }
+html[data-glassai] .toast,
+html[data-glassai] dialog.picker {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--s-line);
+  backdrop-filter: blur(20px);
+}
+
+/* fields, chips, small surfaces that were solid dark */
+html[data-glassai] .seg,
+html[data-glassai] select,
+html[data-glassai] .saveRow input,
+html[data-glassai] .geo input,
+html[data-glassai] .pk-head input,
+html[data-glassai] .search,
+html[data-glassai] .keys kbd { background: var(--g-field); border-color: var(--s-line); }
+html[data-glassai] select option { background: #111827; }
+html[data-glassai] .btn { background: rgba(255, 255, 255, 0.07); border-color: var(--s-line); }
+html[data-glassai] .btn:hover { background: var(--g-hover); }
+html[data-glassai] .btn.primary { background: var(--s-accent); }
+html[data-glassai] .tags span,
+html[data-glassai] .mi,
+html[data-glassai] .li-ic,
+html[data-glassai] .chip { background: rgba(255, 255, 255, 0.07); }
+html[data-glassai] .li:hover,
+html[data-glassai] .pk:hover,
+html[data-glassai] .ib:hover { background: var(--g-hover); }
+
+/* Windows-only features */
+.glass-na { opacity: 0.6; }
+.glass-na small { color: var(--s-warn, #fbbf24) !important; }
+.card.mod.glass-na { border-style: dashed; }
+
+/* Sections hidden under GlassAI (cards set their own display) */
+[hidden] { display: none !important; }
+
+/* Desktop modules: "Move widgets" drags the window (was data-tauri-drag-region). */
+.ov-clock.unlocked, .ov-widgets.unlocked, .ov-weather.unlocked, .ov-dw.unlocked { -webkit-app-region: drag; cursor: move; }
+.ov-dw.unlocked input, .ov-dw.unlocked button, .ov-dw.unlocked select, .ov-dw.unlocked textarea { -webkit-app-region: no-drag; }

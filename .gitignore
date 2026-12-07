@@ -27,3 +27,4 @@ desktop.ini
 node_modules/
 ui/vendor/
 release/
+ui/tools/

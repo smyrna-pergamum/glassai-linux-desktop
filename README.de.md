@@ -92,15 +92,27 @@ Lokales Modell: `curl -fsSL https://ollama.com/install.sh | sh`, dann
 
 ## In VirtualBox testen (Windows)
 
+Am schnellsten geht es mit dem **Live-ISO von Linux Mint 22.3 XFCE** (2,9 GB). Auf
+eine virtuelle Platte wird nichts installiert, ein Passwort ist nicht nötig:
+
 ```powershell
-.\scripts\vm\create-vm.ps1 -Iso "$HOME\Downloads\ubuntu-24.04.5.1-desktop-amd64.iso"
-# nach dem ersten Start bis zum Anmeldebildschirm:
-.\scripts\vm\install-glassai.ps1 -WithOllama
+# Linux Mint 22.3 XFCE: https://linuxmint.com/download.php
+npm run dist   # oder ein veröffentlichtes .deb nach release\ kopieren
+.\scripts\vm\mint-live-test.ps1 -Iso "$HOME\Downloads\linuxmint-22.3-xfce-64bit.iso"
 ```
 
-Die VM bekommt 6 GB RAM, 4 CPUs, 3D-Beschleunigung (für die Unschärfe von picom) und
-einen gemeinsamen Ordner. Die Zugangsdaten stehen in
-`%USERPROFILE%\VirtualBox VMs\GlassAI-Test\test-login.txt`.
+Das Skript legt die VM `GlassAI-Mint` an (4 GB RAM, 4 CPUs, 3D-Beschleunigung, NAT mit
+`--nat-localhostreachable1 on`). Es stellt `release` unter `http://10.0.2.2:8765`
+bereit und tippt die Installationsbefehle in die Live-Sitzung. Danach startet LightDM
+direkt in die Sitzung **GlassAI**. Nach dem Ausschalten ist das Live-System weg.
+
+Für eine dauerhafte Ubuntu-24.04-VM gibt es weiterhin `scripts/vm/create-vm.ps1` und
+`scripts/vm/install-glassai.ps1`. Der Ubuntu-Installer kann im letzten Schritt hinter
+einem Fehlerbericht-Dialog hängen bleiben; dann ist der Mint-Weg einfacher.
+
+Die Unschärfe von picom braucht 3D-Beschleunigung. Ohne sie wechselt die Sitzung zu
+`xrender`: weiter durchscheinend, aber ohne Unschärfe. Ruckelt die Grafik, in
+`~/.profile` die Zeile `export GLASSAI_SOFTWARE=1` ergänzen.
 
 ---
 

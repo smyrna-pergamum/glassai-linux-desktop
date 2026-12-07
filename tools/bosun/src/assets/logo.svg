@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Bosun Device Manager — chip with a device tree, inside a bosun's rope ring. Original artwork, MIT. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11a39a"/>
+      <stop offset="0.5" stop-color="#0d5f86"/>
+      <stop offset="1" stop-color="#0a1f5c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.2" r="0.85">
+      <stop offset="0" stop-color="#8ff0e4" stop-opacity=".5"/>
+      <stop offset="0.6" stop-color="#8ff0e4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfe6f0"/>
+    </linearGradient>
+    <linearGradient id="rope" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe2a3"/>
+      <stop offset="1" stop-color="#e0a33c"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd36b"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle tile (same geometry as the Bridge icon) -->
+  <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#bg)"/>
+  <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#glow)"/>
+  <rect x="49.5" y="49.5" width="925" height="925" rx="214.5" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="3"/>
+
+  <g transform="translate(512 512)">
+    <!-- Rope ring: a twisted lay drawn as a base stroke plus offset strand shadows -->
+    <circle r="338" fill="none" stroke="url(#rope)" stroke-width="46"/>
+    <path d="M0.0 -318.0 L25.0 -357.1 M31.2 -316.5 L59.9 -352.9 M62.0 -311.9 L94.2 -345.4 M92.3 -304.3 L127.6 -334.5 M121.7 -293.8 L159.8 -320.4 M149.9 -280.5 L190.4 -303.2 M176.7 -264.4 L219.2 -283.0 M201.7 -245.8 L245.9 -260.2 M224.9 -224.9 L270.2 -234.8 M245.8 -201.7 L291.9 -207.2 M264.4 -176.7 L310.8 -177.6 M280.5 -149.9 L326.8 -146.3 M293.8 -121.7 L339.5 -113.5 M304.3 -92.3 L349.0 -79.7 M311.9 -62.0 L355.1 -45.1 M316.5 -31.2 L357.9 -10.1 M318.0 -0.0 L357.1 25.0 M316.5 31.2 L352.9 59.9 M311.9 62.0 L345.4 94.2 M304.3 92.3 L334.5 127.6 M293.8 121.7 L320.4 159.8 M280.5 149.9 L303.2 190.4 M264.4 176.7 L283.0 219.2 M245.8 201.7 L260.2 245.9 M224.9 224.9 L234.8 270.2 M201.7 245.8 L207.2 291.9 M176.7 264.4 L177.6 310.8 M149.9 280.5 L146.3 326.8 M121.7 293.8 L113.5 339.5 M92.3 304.3 L79.7 349.0 M62.0 311.9 L45.1 355.1 M31.2 316.5 L10.1 357.9 M0.0 318.0 L-25.0 357.1 M-31.2 316.5 L-59.9 352.9 M-62.0 311.9 L-94.2 345.4 M-92.3 304.3 L-127.6 334.5 M-121.7 293.8 L-159.8 320.4 M-149.9 280.5 L-190.4 303.2 M-176.7 264.4 L-219.2 283.0 M-201.7 245.8 L-245.9 260.2 M-224.9 224.9 L-270.2 234.8 M-245.8 201.7 L-291.9 207.2 M-264.4 176.7 L-310.8 177.6 M-280.5 149.9 L-326.8 146.3 M-293.8 121.7 L-339.5 113.5 M-304.3 92.3 L-349.0 79.7 M-311.9 62.0 L-355.1 45.1 M-316.5 31.2 L-357.9 10.1 M-318.0 0.0 L-357.1 -25.0 M-316.5 -31.2 L-352.9 -59.9 M-311.9 -62.0 L-345.4 -94.2 M-304.3 -92.3 L-334.5 -127.6 M-293.8 -121.7 L-320.4 -159.8 M-280.5 -149.9 L-303.2 -190.4 M-264.4 -176.7 L-283.0 -219.2 M-245.8 -201.7 L-260.2 -245.9 M-224.9 -224.9 L-234.8 -270.2 M-201.7 -245.8 L-207.2 -291.9 M-176.7 -264.4 L-177.6 -310.8 M-149.9 -280.5 L-146.3 -326.8 M-121.7 -293.8 L-113.5 -339.5 M-92.3 -304.3 L-79.7 -349.0 M-62.0 -311.9 L-45.1 -355.1 M-31.2 -316.5 L-10.1 -357.9" stroke="#9a6418" stroke-opacity=".6" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M0.0 -318.0 L25.0 -357.1 M31.2 -316.5 L59.9 -352.9 M62.0 -311.9 L94.2 -345.4 M92.3 -304.3 L127.6 -334.5 M121.7 -293.8 L159.8 -320.4 M149.9 -280.5 L190.4 -303.2 M176.7 -264.4 L219.2 -283.0 M201.7 -245.8 L245.9 -260.2 M224.9 -224.9 L270.2 -234.8 M245.8 -201.7 L291.9 -207.2 M264.4 -176.7 L310.8 -177.6 M280.5 -149.9 L326.8 -146.3 M293.8 -121.7 L339.5 -113.5 M304.3 -92.3 L349.0 -79.7 M311.9 -62.0 L355.1 -45.1 M316.5 -31.2 L357.9 -10.1 M318.0 -0.0 L357.1 25.0 M316.5 31.2 L352.9 59.9 M311.9 62.0 L345.4 94.2 M304.3 92.3 L334.5 127.6 M293.8 121.7 L320.4 159.8 M280.5 149.9 L303.2 190.4 M264.4 176.7 L283.0 219.2 M245.8 201.7 L260.2 245.9 M224.9 224.9 L234.8 270.2 M201.7 245.8 L207.2 291.9 M176.7 264.4 L177.6 310.8 M149.9 280.5 L146.3 326.8 M121.7 293.8 L113.5 339.5 M92.3 304.3 L79.7 349.0 M62.0 311.9 L45.1 355.1 M31.2 316.5 L10.1 357.9 M0.0 318.0 L-25.0 357.1 M-31.2 316.5 L-59.9 352.9 M-62.0 311.9 L-94.2 345.4 M-92.3 304.3 L-127.6 334.5 M-121.7 293.8 L-159.8 320.4 M-149.9 280.5 L-190.4 303.2 M-176.7 264.4 L-219.2 283.0 M-201.7 245.8 L-245.9 260.2 M-224.9 224.9 L-270.2 234.8 M-245.8 201.7 L-291.9 207.2 M-264.4 176.7 L-310.8 177.6 M-280.5 149.9 L-326.8 146.3 M-293.8 121.7 L-339.5 113.5 M-304.3 92.3 L-349.0 79.7 M-311.9 62.0 L-355.1 45.1 M-316.5 31.2 L-357.9 10.1 M-318.0 0.0 L-357.1 -25.0 M-316.5 -31.2 L-352.9 -59.9 M-311.9 -62.0 L-345.4 -94.2 M-304.3 -92.3 L-334.5 -127.6 M-293.8 -121.7 L-320.4 -159.8 M-280.5 -149.9 L-303.2 -190.4 M-264.4 -176.7 L-283.0 -219.2 M-245.8 -201.7 L-260.2 -245.9 M-224.9 -224.9 L-234.8 -270.2 M-201.7 -245.8 L-207.2 -291.9 M-176.7 -264.4 L-177.6 -310.8 M-149.9 -280.5 L-146.3 -326.8 M-121.7 -293.8 L-113.5 -339.5 M-92.3 -304.3 L-79.7 -349.0 M-62.0 -311.9 L-45.1 -355.1 M-31.2 -316.5 L-10.1 -357.9" stroke="#fff4d6" stroke-opacity=".5" stroke-width="4" stroke-linecap="round" fill="none" transform="rotate(-1.6)"/>
+    <circle r="361" fill="none" stroke="#0a1f5c" stroke-opacity=".25" stroke-width="3"/>
+    <circle r="315" fill="none" stroke="#0a1f5c" stroke-opacity=".25" stroke-width="3"/>
+
+    <!-- Chip pins -->
+    <g fill="url(#steel)">
+      <g id="pins">
+        <rect x="-150" y="-262" width="34" height="70" rx="10"/>
+        <rect x="-75" y="-262" width="34" height="70" rx="10"/>
+        <rect x="-17" y="-262" width="34" height="70" rx="10"/>
+        <rect x="41" y="-262" width="34" height="70" rx="10"/>
+        <rect x="116" y="-262" width="34" height="70" rx="10"/>
+      </g>
+      <use href="#pins" transform="rotate(90)"/>
+      <use href="#pins" transform="rotate(180)"/>
+      <use href="#pins" transform="rotate(270)"/>
+    </g>
+
+    <!-- Chip package -->
+    <rect x="-205" y="-205" width="410" height="410" rx="56" fill="url(#steel)"/>
+    <rect x="-170" y="-170" width="340" height="340" rx="34" fill="#0b2266"/>
+    <rect x="-170" y="-170" width="340" height="340" rx="34" fill="none" stroke="#9cc1ff" stroke-opacity=".35" stroke-width="4"/>
+    <circle cx="-138" cy="-138" r="11" fill="#9cc1ff" fill-opacity=".45"/>
+
+    <!-- Device tree: root → three buses → leaves -->
+    <g stroke="#9cdcf0" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M0 -78 V-30 M0 -30 H-100 V30 M0 -30 V30 M0 -30 H100 V30"/>
+      <path d="M100 66 V112 M100 112 H58 M100 112 H142" stroke-opacity=".75"/>
+    </g>
+    <circle cx="0" cy="-104" r="38" fill="url(#amber)"/>
+    <circle cx="0" cy="-104" r="14" fill="#0b2266"/>
+    <g fill="#dbe7ff">
+      <rect x="-128" y="24" width="56" height="48" rx="12"/>
+      <rect x="-28" y="24" width="56" height="48" rx="12"/>
+      <rect x="72" y="24" width="56" height="48" rx="12"/>
+    </g>
+    <g fill="#5fd3e6">
+      <circle cx="52" cy="112" r="19"/>
+      <circle cx="148" cy="112" r="19"/>
+    </g>
+  </g>
+</svg>

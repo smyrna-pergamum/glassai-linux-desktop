@@ -35,8 +35,48 @@
     }
   }
 
+  // settings.accent (#rrggbb) → --glass-accent / --glass-accent-rgb, also tints the orbs
+  function applyAccent() {
+    const root = document.documentElement;
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(G.settings.accent || "");
+    if (!m) {
+      root.style.removeProperty("--glass-accent");
+      root.style.removeProperty("--glass-accent-rgb");
+      document.querySelectorAll("[data-orb]").forEach((o) => (o.style.backgroundColor = ""));
+      return;
+    }
+    const rgb = m.slice(1).map((h) => parseInt(h, 16)).join(" ");
+    root.style.setProperty("--glass-accent", G.settings.accent);
+    root.style.setProperty("--glass-accent-rgb", rgb);
+    const orbs = document.querySelectorAll("[data-orb]");
+    if (orbs[0]) orbs[0].style.backgroundColor = `rgb(${rgb} / 0.3)`;
+  }
+
+  // settings.wallpaper: { kind: "image", path, style } shows a picture
+  // (SPINNAKER's rendered theme wallpaper); anything else keeps the glass look.
+  function applyImage() {
+    const wp = G.settings.wallpaper || {};
+    const layer = $("#wallpaper-image");
+    const on = wp.kind === "image" && !!wp.path;
+    document.body.classList.toggle("has-wallpaper-image", on);
+    layer.hidden = !on;
+    if (on) {
+      const url = G.fileUrl(wp.path);
+      if (layer.dataset.url !== url) {
+        layer.style.backgroundImage = `url("${url}")`;
+        layer.dataset.url = url;
+      }
+      layer.dataset.style = wp.style || "fill";
+    } else {
+      layer.style.backgroundImage = "";
+      delete layer.dataset.url;
+    }
+  }
+
   function applyWallpaper() {
     const dark = G.settings.dark_theme !== false;
+    applyImage();
+    applyAccent();
     document.body.classList.toggle("wallpaper-dark", dark);
     document.body.classList.toggle("wallpaper-light", !dark);
     $("#waves").style.opacity = dark ? "0.65" : "0.45";
@@ -50,6 +90,8 @@
     render();
     applyWallpaper();
     document.addEventListener("glass:theme", applyWallpaper);
+    // settings:changed (e.g. a SPINNAKER theme was applied) → new wallpaper / accent
+    document.addEventListener("glass:settings", applyWallpaper);
     $("#shortcuts").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-index]");
       if (btn) activate(SHORTCUTS[Number(btn.dataset.index)]);

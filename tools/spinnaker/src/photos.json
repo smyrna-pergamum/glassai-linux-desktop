@@ -1,0 +1,926 @@
+{
+  "glass": [
+    {
+      "url": "https://images.unsplash.com/photo-1618397746666-63405ce5d015",
+      "page": "https://unsplash.com/photos/blue-and-purple-abstract-gradient-iFu2HILEng8",
+      "author": "Milad Fakurian",
+      "authorUrl": "https://unsplash.com/@fakurian",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1614852206732-6728910dc175",
+      "page": "https://unsplash.com/photos/purple-and-blue-light-illustration-t-Rt42Wl1RQ",
+      "author": "Codioful (Formerly Gradienta)",
+      "authorUrl": "https://unsplash.com/@codioful",
+      "site": "Unsplash"
+    }
+  ],
+  "cyberpunk": [
+    {
+      "url": "https://images.unsplash.com/photo-1672872476232-da16b45c9001",
+      "page": "https://unsplash.com/photos/a-futuristic-city-at-night-with-neon-lights-dA0-qxdbyyY",
+      "author": "Nat",
+      "authorUrl": "https://unsplash.com/@nattgw",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1757705759352-a387d4cb1154",
+      "page": "https://unsplash.com/photos/vibrant-cityscape-illuminated-at-night-under-a-dark-sky-63KgrB_KNns",
+      "author": "Himmel S",
+      "authorUrl": "https://unsplash.com/@skyhung1228",
+      "site": "Unsplash"
+    }
+  ],
+  "black": [
+    {
+      "url": "https://images.unsplash.com/photo-1693648793394-0b76b7eb042e",
+      "page": "https://unsplash.com/photos/an-abstract-black-background-with-wavy-lines-5mhH4db_79I",
+      "author": "Pawel Czerwinski",
+      "authorUrl": "https://unsplash.com/@pawel_czerwinski",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1678366633407-7f49da199a42",
+      "page": "https://unsplash.com/photos/curved-black-ribbons-with-highlights-7og8GybWcZw",
+      "author": "Andrew Kliatskyi",
+      "authorUrl": "https://unsplash.com/@kirp",
+      "site": "Unsplash"
+    }
+  ],
+  "minimal": [
+    {
+      "url": "https://images.unsplash.com/photo-1713640775951-e85a958314ed",
+      "page": "https://unsplash.com/photos/layered-sage-green-paper-waves-4Ui_7KqNtFg",
+      "author": "Pawel Czerwinski",
+      "authorUrl": "https://unsplash.com/@pawel_czerwinski",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1590069832501-6c96c5a06be0",
+      "page": "https://unsplash.com/photos/green-plant-on-white-surface-cF3Z8DkQ5Yo",
+      "author": "Elena Putina",
+      "authorUrl": "https://unsplash.com/@eputina",
+      "site": "Unsplash"
+    }
+  ],
+  "linear": [
+    {
+      "url": "https://images.unsplash.com/photo-1777886289981-4fc9ec675613",
+      "page": "https://unsplash.com/photos/diagonal-purple-glowing-streaks-on-a-dark-background-J_WJQC_vtug",
+      "author": "Akif Waseem",
+      "authorUrl": "https://unsplash.com/@akif_waseem",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1778319301479-ecf33c839261",
+      "page": "https://unsplash.com/photos/abstract-glowing-pink-and-purple-light-on-a-dark-background-0Vu5xEXgO7A",
+      "author": "Akif Waseem",
+      "authorUrl": "https://unsplash.com/@akif_waseem",
+      "site": "Unsplash"
+    }
+  ],
+  "bauhaus": [
+    {
+      "url": "https://images.unsplash.com/photo-1509343256512-d77a5cb3791b",
+      "page": "https://unsplash.com/photos/fg7J6NnebBc",
+      "author": "John Jennings",
+      "authorUrl": "https://unsplash.com/@john_jennings",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1651611243377-2c15b94ad613",
+      "page": "https://unsplash.com/photos/6lwyzronth8",
+      "author": "Vasilis Chatzopoulos",
+      "authorUrl": "https://unsplash.com/@vctz_lol",
+      "site": "Unsplash"
+    }
+  ],
+  "brutal": [
+    {
+      "url": "https://images.unsplash.com/photo-1625237447349-15ce51e82f3d",
+      "page": "https://unsplash.com/photos/white-blue-yellow-and-red-concrete-building-k0HmdVkx0ig",
+      "author": "Gerardo Roca",
+      "authorUrl": "https://unsplash.com/@keiju",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1594092102914-594528bd7ed8",
+      "page": "https://unsplash.com/photos/red-white-and-yellow-concrete-building-362ErvpEOfw",
+      "author": "Chris McLay",
+      "authorUrl": "https://unsplash.com/@chrismclay",
+      "site": "Unsplash"
+    }
+  ],
+  "bento": [
+    {
+      "url": "https://images.unsplash.com/photo-1762633203398-d4432b5269b1",
+      "page": "https://unsplash.com/photos/colorful-square-tiles-arranged-in-a-grid-pattern-7cm9oKHLFHY",
+      "author": "Colin Watts",
+      "authorUrl": "https://unsplash.com/@colinwatts",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1458682625221-3a45f8a844c7",
+      "page": "https://unsplash.com/photos/a-multicolored-tile-wall-with-a-pattern-of-small-squares-jR4Zf-riEjI",
+      "author": "Andrew Ridley",
+      "authorUrl": "https://unsplash.com/@aridley88",
+      "site": "Unsplash"
+    }
+  ],
+  "cybercore": [
+    {
+      "url": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b",
+      "page": "https://unsplash.com/photos/EUsVwEOsblE",
+      "author": "Adi Goldstein",
+      "authorUrl": "https://unsplash.com/@adigold1",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1618126974944-9463869a28b5",
+      "page": "https://unsplash.com/photos/green-and-white-light-streaks-9BWOs2ZUMZo",
+      "author": "Slava Pertsev",
+      "authorUrl": "https://unsplash.com/@vecrep12",
+      "site": "Unsplash"
+    }
+  ],
+  "clay": [
+    {
+      "url": "https://images.unsplash.com/photo-1778419367700-7f51c85c120b",
+      "page": "https://unsplash.com/photos/rows-of-pink-cubes-on-a-purple-background-NYgGt46dnW0",
+      "author": "Puscas Adryan",
+      "authorUrl": "https://unsplash.com/@adryan_studio",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1788031635653-f6f46d133eed",
+      "page": "https://unsplash.com/photos/abstract-floating-blue-yellow-shapes-F8_s3v-dRrQ",
+      "author": "Esma Melike Sezer",
+      "authorUrl": "https://unsplash.com/@melkszr",
+      "site": "Unsplash"
+    }
+  ],
+  "surreal": [
+    {
+      "url": "https://images.unsplash.com/photo-1672084721188-1e3f78d96e80",
+      "page": "https://unsplash.com/photos/SMteHRIu9t4",
+      "author": "Job Savelsberg",
+      "authorUrl": "https://unsplash.com/@jobsavelsberg",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1528873990424-ed2e45c6ae27",
+      "page": "https://unsplash.com/photos/taKCAaRUVV8",
+      "author": "Jr Korpa",
+      "authorUrl": "https://unsplash.com/@jrkorpa",
+      "site": "Unsplash"
+    }
+  ],
+  "scrapbook": [
+    {
+      "url": "https://images.unsplash.com/photo-1739476479014-c663e975843e",
+      "page": "https://unsplash.com/photos/9Om2tG7Uc6Y",
+      "author": "Etienne Girardet",
+      "authorUrl": "https://unsplash.com/@etiennegirardet",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1791983915262-a52991fe9554",
+      "page": "https://unsplash.com/photos/V7yh5clKIR0",
+      "author": "Ansaf A",
+      "authorUrl": "https://unsplash.com/@westendlurker",
+      "site": "Unsplash"
+    }
+  ],
+  "pixel": [
+    {
+      "url": "https://images.unsplash.com/photo-1575329867213-d5b25bf92069",
+      "page": "https://unsplash.com/photos/a-picture-of-a-field-of-flowers-made-out-of-squares-mr2TyJ1BnsQ",
+      "author": "Mitchell Luo",
+      "authorUrl": "https://unsplash.com/@mitchel3uo",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1765445774015-da30988cd25f",
+      "page": "https://unsplash.com/photos/glitchy-abstract-cityscape-with-vibrant-colors-0RRmG9HvbzE",
+      "author": "Egor Komarov",
+      "authorUrl": "https://unsplash.com/@egorkomarov",
+      "site": "Unsplash"
+    }
+  ],
+  "y2k": [
+    {
+      "url": "https://images.unsplash.com/photo-1765019710750-c83f44556c46",
+      "page": "https://unsplash.com/photos/abstract-dark-background-with-iridescent-light-reflections-Fhst2cXwQXQ",
+      "author": "wesfly",
+      "authorUrl": "https://unsplash.com/@blender_person",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1603847734787-9e8a3f3e9d60",
+      "page": "https://unsplash.com/photos/crumpled-iridescent-plastic-film-texture-r2F5ZIEUPtk",
+      "author": "Emily Bernal",
+      "authorUrl": "https://unsplash.com/@emilybernal",
+      "site": "Unsplash"
+    }
+  ],
+  "neu": [
+    {
+      "url": "https://images.unsplash.com/photo-1588345921489-f61ad896c562",
+      "page": "https://unsplash.com/photos/smooth-white-surface-with-shadows-pek8uLQauMk",
+      "author": "Drew Beamer",
+      "authorUrl": "https://unsplash.com/@dbeamer_jpg",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1528731708534-816fe59f90cb",
+      "page": "https://unsplash.com/photos/diagonal-line-on-neutral-background-BtbjCFUvBXs",
+      "author": "N N",
+      "authorUrl": "https://unsplash.com/@nicolenessi",
+      "site": "Unsplash"
+    }
+  ],
+  "editorial": [
+    {
+      "url": "https://images.unsplash.com/photo-1636929500850-f1955f80b85e",
+      "page": "https://unsplash.com/photos/dEqIirtUjHA",
+      "author": "yixin wang",
+      "authorUrl": "https://unsplash.com/@yixinwang",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1687509830842-4b706e209664",
+      "page": "https://unsplash.com/photos/kw_6koaT6F8",
+      "author": "Mike Hindle",
+      "authorUrl": "https://unsplash.com/@mikehindle",
+      "site": "Unsplash"
+    }
+  ],
+  "synthwave": [
+    {
+      "url": "https://images.unsplash.com/photo-1706466615917-e44750d177d7",
+      "page": "https://unsplash.com/photos/a-computer-generated-image-of-a-sun-setting-in-the-distance-Tn5gnXGI3hI",
+      "author": "Neeqolah Creative Works",
+      "authorUrl": "https://unsplash.com/@neeqolah",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1767481626772-b5da73fd2584",
+      "page": "https://unsplash.com/photos/pink-neon-diamond-grid-on-dark-background-5Kzn1ICMRoQ",
+      "author": "Logan Voss",
+      "authorUrl": "https://unsplash.com/@loganvoss",
+      "site": "Unsplash"
+    }
+  ],
+  "maximal": [
+    {
+      "url": "https://images.unsplash.com/photo-1771657570894-36f1d5cf5da3",
+      "page": "https://unsplash.com/photos/a-colorful-assortment-of-dahlia-flowers-viewed-from-above-Boc-F7jWDek",
+      "author": "Tsuyoshi Kozu",
+      "authorUrl": "https://unsplash.com/@tsuyoshikozu",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1777854933220-c2a48c8676b2",
+      "page": "https://unsplash.com/photos/a-field-of-colorful-ranunculus-flowers-in-bloom-VXZDEr_I7sg",
+      "author": "Lennart Rudolph",
+      "authorUrl": "https://unsplash.com/@lennrt",
+      "site": "Unsplash"
+    }
+  ],
+  "swiss": [
+    {
+      "url": "https://images.unsplash.com/photo-1628744448840-55bdb2497bd4",
+      "page": "https://unsplash.com/photos/white-and-brown-concrete-building-under-blue-sky-during-daytime-5QLCohwVndQ",
+      "author": "Zac Gudakov",
+      "authorUrl": "https://unsplash.com/@zacgudakov",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1576831356777-59f382e176b4",
+      "page": "https://unsplash.com/photos/concrete-building-during-daytime-IQW93m8wuIg",
+      "author": "Anatolii Nesterov",
+      "authorUrl": "https://unsplash.com/@monadiform",
+      "site": "Unsplash"
+    }
+  ],
+  "luxury": [
+    {
+      "url": "https://images.unsplash.com/photo-1738664926458-d8ca7f56549f",
+      "page": "https://unsplash.com/photos/a-black-and-gold-marble-textured-background-Khgg_VJwHOc",
+      "author": "HW KIM",
+      "authorUrl": "https://unsplash.com/@saintbunad",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1738664926429-6cf9d4616f66",
+      "page": "https://unsplash.com/photos/a-close-up-of-a-black-and-gold-marble-6PYnNf-HS70",
+      "author": "HW KIM",
+      "authorUrl": "https://unsplash.com/@saintbunad",
+      "site": "Unsplash"
+    }
+  ],
+  "sketch": [
+    {
+      "url": "https://images.unsplash.com/photo-1762970443873-0de2fd4aa37d",
+      "page": "https://unsplash.com/photos/pencil-sketch-of-houses-with-chimneys-under-a-cloudy-sky-G65cE3Y0aEY",
+      "author": "National Gallery of Art",
+      "authorUrl": "https://unsplash.com/@nationalgallery",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1643569941917-95185f728355",
+      "page": "https://unsplash.com/photos/a-black-and-white-drawing-of-a-house-2j8nnYUttmw",
+      "author": "tofayel ahmed",
+      "authorUrl": "https://unsplash.com/@tofayel_a",
+      "site": "Unsplash"
+    }
+  ],
+  "ethereal": [
+    {
+      "url": "https://images.unsplash.com/photo-1775026880385-08b21b96b3b9",
+      "page": "https://unsplash.com/photos/lIMknT790lk",
+      "author": "EchoedLightStudio",
+      "authorUrl": "https://unsplash.com/@echoed_light_studio",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1779380033776-ca3c5e64c893",
+      "page": "https://unsplash.com/photos/A3u8Ugv1EAw",
+      "author": "Scott Goodwill",
+      "authorUrl": "https://unsplash.com/@scottagoodwill",
+      "site": "Unsplash"
+    }
+  ],
+  "bohemian": [
+    {
+      "url": "https://images.unsplash.com/photo-1669142902625-71b5b06839ab",
+      "page": "https://unsplash.com/photos/a-desert-landscape-with-hills-xlW6BalTOHw",
+      "author": "Emmy Gaddy",
+      "authorUrl": "https://unsplash.com/@emmygaddy",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1615395886318-dc65e4517132",
+      "page": "https://unsplash.com/photos/green-plant-on-white-textile-FrFQ_B7hfAw",
+      "author": "Elizabeth Pishal",
+      "authorUrl": "https://unsplash.com/@elizabethpishal",
+      "site": "Unsplash"
+    }
+  ],
+  "victorian": [
+    {
+      "url": "https://images.unsplash.com/photo-1759732419233-5b84c4cb5a9c",
+      "page": "https://unsplash.com/photos/EyF0iLIzLW0",
+      "author": "Michael D Beckwith",
+      "authorUrl": "https://unsplash.com/@mdbeckwith",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1759732547241-8ec6f4077631",
+      "page": "https://unsplash.com/photos/4THEX1aryF0",
+      "author": "Michael D Beckwith",
+      "authorUrl": "https://unsplash.com/@mdbeckwith",
+      "site": "Unsplash"
+    }
+  ],
+  "wabisabi": [
+    {
+      "url": "https://images.unsplash.com/photo-1731162694267-1e49d7911474",
+      "page": "https://unsplash.com/photos/FcP_JawqRKo",
+      "author": "Amy Harrison",
+      "authorUrl": "https://unsplash.com/@amy_harrison",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1731162694065-b4e5f6a667e6",
+      "page": "https://unsplash.com/photos/cjWbuUDDyEQ",
+      "author": "Amy Harrison",
+      "authorUrl": "https://unsplash.com/@amy_harrison",
+      "site": "Unsplash"
+    }
+  ],
+  "ai": [
+    {
+      "url": "https://images.unsplash.com/photo-1644088379091-d574269d422f",
+      "page": "https://unsplash.com/photos/xuTJZ7uD7PI",
+      "author": "Conny Schneider",
+      "authorUrl": "https://unsplash.com/@choys_",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1781798531013-760f2958f5d6",
+      "page": "https://unsplash.com/photos/qnSfwDsl4ag",
+      "author": "Brecht Corbeel",
+      "authorUrl": "https://unsplash.com/@brechtcorbeel",
+      "site": "Unsplash"
+    }
+  ],
+  "comic": [
+    {
+      "url": "https://images.unsplash.com/photo-1581850518616-bcb8077a2336",
+      "page": "https://unsplash.com/photos/graffiti-mural-with-colorful-cartoon-monsters-WKQt_X-SKFI",
+      "author": "Alp Ancel",
+      "authorUrl": "https://unsplash.com/@alpancell",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1593532847221-003b37578812",
+      "page": "https://unsplash.com/photos/blue-yellow-and-pink-abstract-painting-eMonA5Lc6Gk",
+      "author": "Martin Sanchez",
+      "authorUrl": "https://unsplash.com/@martinsanchez",
+      "site": "Unsplash"
+    }
+  ],
+  "hud": [
+    {
+      "url": "https://images.unsplash.com/photo-1758073519996-6d3c63b4922c",
+      "page": "https://unsplash.com/photos/abstract-blue-glowing-dots-forming-wave-patterns-r5lbaK3fDaM",
+      "author": "jonakoh _",
+      "authorUrl": "https://unsplash.com/@jonakoh",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1781444549941-c71a30d42763",
+      "page": "https://unsplash.com/photos/abstract-blue-dome-with-geometric-shapes-and-crystalline-elements-xIP3HGtzg-s",
+      "author": "Brecht Corbeel",
+      "authorUrl": "https://unsplash.com/@brechtcorbeel",
+      "site": "Unsplash"
+    }
+  ],
+  "retro": [
+    {
+      "url": "https://images.unsplash.com/photo-1567281660907-4e5fd0958b90",
+      "page": "https://unsplash.com/photos/maxell-cassette-tape-HPFBA2S20hg",
+      "author": "Nicolás Olivares",
+      "authorUrl": "https://unsplash.com/@bubbyman",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1767369327963-8cff7e05937c",
+      "page": "https://unsplash.com/photos/stack-of-vintage-boomboxes-and-old-television-jD0ruhA28EM",
+      "author": "Bernd Dittrich",
+      "authorUrl": "https://unsplash.com/@hdbernd",
+      "site": "Unsplash"
+    }
+  ],
+  "nordic": [
+    {
+      "url": "https://images.unsplash.com/photo-1698307781486-7c63dadf5fb7",
+      "page": "https://unsplash.com/photos/a-large-body-of-water-surrounded-by-mountains-ur1CldF6mNw",
+      "author": "Finge Holden",
+      "authorUrl": "https://unsplash.com/@finge",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1508592931388-95bc7b61033d",
+      "page": "https://unsplash.com/photos/body-of-water-surrounded-mountain-peak-W1FIkdPAB7E",
+      "author": "Fernando Strabuli",
+      "authorUrl": "https://unsplash.com/@fernandostrabuli456",
+      "site": "Unsplash"
+    }
+  ],
+  "zen": [
+    {
+      "url": "https://images.unsplash.com/photo-1786779503813-f6490d8801db",
+      "page": "https://unsplash.com/photos/zen-garden-with-raked-gravel-oaC-GYx07bM",
+      "author": "Eva Balogh",
+      "authorUrl": "https://unsplash.com/@kimaira",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1765379911651-a377ae08b24f",
+      "page": "https://unsplash.com/photos/zen-garden-with-raked-sand-and-rocks-RCt-DPgbXvE",
+      "author": "Leongsan",
+      "authorUrl": "https://unsplash.com/@leongsan",
+      "site": "Unsplash"
+    }
+  ],
+  "retroclassic": [
+    {
+      "url": "https://images.unsplash.com/photo-1749370278615-f32f2c239476",
+      "page": "https://unsplash.com/photos/Yj7OTXQMvrg",
+      "author": "Fadhil Abhimantra",
+      "authorUrl": "https://unsplash.com/@fabhimantra",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1757117596911-9f053aec432f",
+      "page": "https://unsplash.com/photos/mEX8HZWodmc",
+      "author": "Ransel Amador",
+      "authorUrl": "https://unsplash.com/@platano0",
+      "site": "Unsplash"
+    }
+  ],
+  "fluent": [
+    {
+      "url": "https://images.unsplash.com/photo-1708724195876-1156245fce21",
+      "page": "https://unsplash.com/photos/Slf8QxaFIWw",
+      "author": "Pawel Czerwinski",
+      "authorUrl": "https://unsplash.com/@pawel_czerwinski",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1761446077088-3582d941b196",
+      "page": "https://unsplash.com/photos/--8PDsqcDIU",
+      "author": "Hassaan Here",
+      "authorUrl": "https://unsplash.com/@hassaanhre",
+      "site": "Unsplash"
+    }
+  ],
+  "aero": [
+    {
+      "url": "https://images.unsplash.com/photo-1591017768639-5427afb99693",
+      "page": "https://unsplash.com/photos/blue-sky-and-white-clouds-over-the-sea-ODVxe8fr1uE",
+      "author": "Endri Killo",
+      "authorUrl": "https://unsplash.com/@endrikillo",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1657261067750-676d772b08e7",
+      "page": "https://unsplash.com/photos/a-body-of-water-with-blue-sky-and-clouds-dbUyVKF0izk",
+      "author": "Alexey Demidov",
+      "authorUrl": "https://unsplash.com/@alexeydemidov",
+      "site": "Unsplash"
+    }
+  ],
+  "softaqua": [
+    {
+      "url": "https://images.unsplash.com/photo-1466854076813-4aa9ac0fc347",
+      "page": "https://unsplash.com/photos/landscape-photography-of-mountain-ranges-under-purple-and-pink-skies--g7axSVst6Y",
+      "author": "Štefan Štefančík",
+      "authorUrl": "https://unsplash.com/@cikstefan",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1671920574276-9fe987751548",
+      "page": "https://unsplash.com/photos/a-view-of-a-mountain-range-at-dusk-dyAoq5JsUZc",
+      "author": "Dima Solomin",
+      "authorUrl": "https://unsplash.com/@solomin_d",
+      "site": "Unsplash"
+    }
+  ],
+  "vaporwave": [
+    {
+      "url": "https://images.unsplash.com/photo-1654466547617-b0864c17e35d",
+      "page": "https://unsplash.com/photos/a-silhouette-of-a-palm-tree-against-a-purple-sky-3025LuP187E",
+      "author": "SALEM.",
+      "authorUrl": "https://unsplash.com/@salem999",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1552549505-e47bad1806d0",
+      "page": "https://unsplash.com/photos/motorcycles-park-under-blue-and-pink-led-signage-YKUwDevgT9c",
+      "author": "Fabian Møller",
+      "authorUrl": "https://unsplash.com/@fabimoe",
+      "site": "Unsplash"
+    }
+  ],
+  "solarpunk": [
+    {
+      "url": "https://images.unsplash.com/photo-1693517596637-8190ac7afc0e",
+      "page": "https://unsplash.com/photos/a-very-tall-building-with-lots-of-plants-growing-on-it-qhK0hRwKU60",
+      "author": "Zach Rowlandson",
+      "authorUrl": "https://unsplash.com/@zachr1992",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1451976426598-a7593bd6d0b2",
+      "page": "https://unsplash.com/photos/gray-concrete-building-covered-trees-dqXiw7nCb9Q",
+      "author": "Danist Soh",
+      "authorUrl": "https://unsplash.com/@danist07",
+      "site": "Unsplash"
+    }
+  ],
+  "artdeco": [
+    {
+      "url": "https://images.unsplash.com/photo-1635722784047-8c2c489df874",
+      "page": "https://unsplash.com/photos/va-vmVGbxuA",
+      "author": "Dulcey Lima",
+      "authorUrl": "https://unsplash.com/@dulceylima",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1556574933-699f23087387",
+      "page": "https://unsplash.com/photos/rAVcz_4hLdQ",
+      "author": "LuX Clara",
+      "authorUrl": "https://unsplash.com/@luxderfux",
+      "site": "Unsplash"
+    }
+  ],
+  "memphis": [
+    {
+      "url": "https://images.unsplash.com/photo-1793127255049-00b3d46c8ad0",
+      "page": "https://unsplash.com/photos/vibrant-mosaic-pattern-with-geometric-shapes-qjoHDKR4HKs",
+      "author": "Logan Voss",
+      "authorUrl": "https://unsplash.com/@loganvoss",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1723283126778-c16ae4c2b0c9",
+      "page": "https://unsplash.com/photos/colorful-geometric-pattern-with-red-blue-yellow-and-green-o784yEsNIS8",
+      "author": "The New York Public Library",
+      "authorUrl": "https://unsplash.com/@nypl",
+      "site": "Unsplash"
+    }
+  ],
+  "material": [
+    {
+      "url": "https://images.unsplash.com/photo-1635776062043-223faf322554",
+      "page": "https://unsplash.com/photos/yellow-pink-and-blue-gradient-oPH_5xuMgQw",
+      "author": "MagicPattern",
+      "authorUrl": "https://unsplash.com/@magicpattern",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1635776063328-153b13e3c245",
+      "page": "https://unsplash.com/photos/lavender-and-blue-grainy-gradient-bevXKKL7E9g",
+      "author": "MagicPattern",
+      "authorUrl": "https://unsplash.com/@magicpattern",
+      "site": "Unsplash"
+    }
+  ],
+  "terminal": [
+    {
+      "url": "https://images.unsplash.com/photo-1547190027-9156686aa2f0",
+      "page": "https://unsplash.com/photos/gcgves5H_Ac",
+      "author": "Markus Spiske",
+      "authorUrl": "https://unsplash.com/@markusspiske",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5",
+      "page": "https://unsplash.com/photos/iar-afB0QQw",
+      "author": "Markus Spiske",
+      "authorUrl": "https://unsplash.com/@markusspiske",
+      "site": "Unsplash"
+    }
+  ],
+  "frutiger": [
+    {
+      "url": "https://images.unsplash.com/photo-1544013030-dac22dc4546a",
+      "page": "https://unsplash.com/photos/green-hill-under-blue-sky-oOBMoCOgGrY",
+      "author": "Chris Barbalis",
+      "authorUrl": "https://unsplash.com/@cbarbalis",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1784235793820-fa4dd92b9cb5",
+      "page": "https://unsplash.com/photos/a-vibrant-green-grassy-hill-under-a-clear-blue-sky-3csWyD4BFno",
+      "author": "Aleksey Rusov",
+      "authorUrl": "https://unsplash.com/@avrusov",
+      "site": "Unsplash"
+    }
+  ],
+  "steampunk": [
+    {
+      "url": "https://images.unsplash.com/photo-1788690587211-8db72204c452",
+      "page": "https://unsplash.com/photos/brass-clock-gears-on-metal-plate-ioxS2dYRiJw",
+      "author": "Nikita Turkovich",
+      "authorUrl": "https://unsplash.com/@nt_studio",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1777891699620-98471a1042e2",
+      "page": "https://unsplash.com/photos/close-up-of-intricate-clockwork-gears-and-clock-face-OU8szeeURCI",
+      "author": "Nicole Almendrada",
+      "authorUrl": "https://unsplash.com/@nicolealmendrada",
+      "site": "Unsplash"
+    }
+  ],
+  "kawaii": [
+    {
+      "url": "https://images.unsplash.com/photo-1778089377095-11311ff71182",
+      "page": "https://unsplash.com/photos/pink-and-purple-clouds-against-a-light-sky-BIcK9E3A6u0",
+      "author": "David Knieradl",
+      "authorUrl": "https://unsplash.com/@meowside",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1516166328576-82e16a127024",
+      "page": "https://unsplash.com/photos/a-large-cloud-with-stars-in-the-sky-CG7YwmRDGvI",
+      "author": "Nacho Rochon",
+      "authorUrl": "https://unsplash.com/@nacho_rochon",
+      "site": "Unsplash"
+    }
+  ],
+  "deepsea": [
+    {
+      "url": "https://images.unsplash.com/photo-1549074862-6173e20d02a8",
+      "page": "https://unsplash.com/photos/QURU8IY-RaI",
+      "author": "Sarah Lee",
+      "authorUrl": "https://unsplash.com/@hisarahlee",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1464925257126-6450e871c667",
+      "page": "https://unsplash.com/photos/1braZySlEKA",
+      "author": "Jeremy Bishop",
+      "authorUrl": "https://unsplash.com/@jeremybishop",
+      "site": "Unsplash"
+    }
+  ],
+  "aurora": [
+    {
+      "url": "https://images.unsplash.com/photo-1768813282031-2aec62eee8b7",
+      "page": "https://unsplash.com/photos/green-aurora-borealis-over-a-calm-lake-at-night-ZPbfvIN4NXs",
+      "author": "Niklas Jonasson",
+      "authorUrl": "https://unsplash.com/@niklasjonasson",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1504858700536-882c978a3464",
+      "page": "https://unsplash.com/photos/aurora-borealis-over-dark-mountain-lake-e2MnKlEFcTg",
+      "author": "Jonatan Pie",
+      "authorUrl": "https://unsplash.com/@r3dmax",
+      "site": "Unsplash"
+    }
+  ],
+  "mocha": [
+    {
+      "url": "https://images.unsplash.com/photo-1580933073521-dc49ac0d4e6a",
+      "page": "https://unsplash.com/photos/brown-coffee-beans-on-brown-wooden-table-lcfH0p6emhw",
+      "author": "Anastasiia Chepinska",
+      "authorUrl": "https://unsplash.com/@anastasiiachepinska",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1536227661368-deef57acf708",
+      "page": "https://unsplash.com/photos/cup-of-coffee-surrounded-by-beans-Y6O6PHJRQms",
+      "author": "Julia Florczak",
+      "authorUrl": "https://unsplash.com/@muustudio",
+      "site": "Unsplash"
+    }
+  ],
+  "sakura": [
+    {
+      "url": "https://images.unsplash.com/photo-1598957232485-fab51e0ed7e8",
+      "page": "https://unsplash.com/photos/cherry-blossoms-over-canal-in-tokyo-7viWpO0fNss",
+      "author": "Crystal Kay",
+      "authorUrl": "https://unsplash.com/@xtalkay",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1526344966-89049886b28d",
+      "page": "https://unsplash.com/photos/body-of-water-beside-cherry-blossom-trees-NMLv5HQZnK4",
+      "author": "Mark Tegethoff",
+      "authorUrl": "https://unsplash.com/@tegethoff",
+      "site": "Unsplash"
+    }
+  ],
+  "gothic": [
+    {
+      "url": "https://images.unsplash.com/photo-1708388185105-4d83d2dece17",
+      "page": "https://unsplash.com/photos/a-large-cathedral-lit-up-at-night-with-purple-lights-p6ooIoOQYes",
+      "author": "Ethan",
+      "authorUrl": "https://unsplash.com/@ethanrysanek",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1691865166064-85db3b3af423",
+      "page": "https://unsplash.com/photos/a-black-and-white-photo-of-a-cathedral-1zMkQH414No",
+      "author": "Mark Rolfe",
+      "authorUrl": "https://unsplash.com/@zorki4",
+      "site": "Unsplash"
+    }
+  ],
+  "blueprint": [
+    {
+      "url": "https://images.unsplash.com/photo-1721244654392-9c912a6eb236",
+      "page": "https://unsplash.com/photos/a-blueprint-of-a-building-with-a-bunch-of-windows-URnyBZCnlIs",
+      "author": "Amsterdam City Archives",
+      "authorUrl": "https://unsplash.com/@amsterdamcityarchives",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1759210358926-4673cc44d35f",
+      "page": "https://unsplash.com/photos/dark-blue-abstract-background-with-grid-lines-gb37v81_Ni4",
+      "author": "Claudio Guglieri",
+      "authorUrl": "https://unsplash.com/@claudioguglieri",
+      "site": "Unsplash"
+    }
+  ],
+  "destijl": [
+    {
+      "url": "https://images.unsplash.com/photo-1594478482579-92d8fa3f4a40",
+      "page": "https://unsplash.com/photos/white-blue-and-yellow-concrete-building-R_0YAMYTmSg",
+      "author": "Nick Fewings",
+      "authorUrl": "https://unsplash.com/@jannerboy62",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1720033130619-d892b0dfbdb0",
+      "page": "https://unsplash.com/photos/abstract-geometric-composition-with-colorful-rectangles-and-squares-hKGkzfvXSBI",
+      "author": "Europeana",
+      "authorUrl": "https://unsplash.com/@europeana",
+      "site": "Unsplash"
+    }
+  ],
+  "sumi": [
+    {
+      "url": "https://images.unsplash.com/photo-1762115839715-fbd4e2c65260",
+      "page": "https://unsplash.com/photos/17cN3tYHJrI",
+      "author": "The Walters Art Museum",
+      "authorUrl": "https://unsplash.com/@thewalters",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1770410152354-cbd4836e87d3",
+      "page": "https://unsplash.com/photos/7H_z3hDkWB8",
+      "author": "Bernd Dittrich",
+      "authorUrl": "https://unsplash.com/@hdbernd",
+      "site": "Unsplash"
+    }
+  ],
+  "dune": [
+    {
+      "url": "https://images.unsplash.com/photo-1542401886-65d6c61db217",
+      "page": "https://unsplash.com/photos/pVr6wvUneMk",
+      "author": "Wolfgang Hasselmann",
+      "authorUrl": "https://unsplash.com/@wolfgang_hasselmann",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1765498069280-b863094c17bf",
+      "page": "https://unsplash.com/photos/48bRZya67Po",
+      "author": "Royce Fonseca",
+      "authorUrl": "https://unsplash.com/@casunshine0508",
+      "site": "Unsplash"
+    }
+  ],
+  "lofi": [
+    {
+      "url": "https://images.unsplash.com/photo-1674501679777-f0906cad111c",
+      "page": "https://unsplash.com/photos/Ckp4aS92IzE",
+      "author": "Ömer Gülcü",
+      "authorUrl": "https://unsplash.com/@omergulcu",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1505699261378-c372af38134c",
+      "page": "https://unsplash.com/photos/LgCj9qcrfhI",
+      "author": "Wade Meng",
+      "authorUrl": "https://unsplash.com/@wademm3",
+      "site": "Unsplash"
+    }
+  ],
+  "paper": [
+    {
+      "url": "https://images.unsplash.com/photo-1712145176725-673500482322",
+      "page": "https://unsplash.com/photos/light-grey-cardboard-paper-texture-yQAs-jLjwUg",
+      "author": "Plufow Le Studio",
+      "authorUrl": "https://unsplash.com/@plufow",
+      "site": "Unsplash"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1712145176570-6cb1d98a126a",
+      "page": "https://unsplash.com/photos/a-close-up-of-a-piece-of-white-paper-NxbuURLQqp8",
+      "author": "Plufow Le Studio",
+      "authorUrl": "https://unsplash.com/@plufow",
+      "site": "Unsplash"
+    }
+  ],
+  "cats": [
+    {
+      "url": "https://images.pexels.com/photos/38189496/pexels-photo-38189496.jpeg",
+      "page": "https://www.pexels.com/photo/38189496/",
+      "author": "Gizem Gökçe",
+      "authorUrl": "https://www.pexels.com/@gizem-gokce-1072613075",
+      "site": "Pexels"
+    },
+    {
+      "url": "https://images.pexels.com/photos/40597146/pexels-photo-40597146.jpeg",
+      "page": "https://www.pexels.com/photo/40597146/",
+      "author": "Diyadin Fahri",
+      "authorUrl": "https://www.pexels.com/@diyadinfahri",
+      "site": "Pexels"
+    },
+    {
+      "url": "https://images.pexels.com/photos/40597134/pexels-photo-40597134.jpeg",
+      "page": "https://www.pexels.com/photo/40597134/",
+      "author": "Diyadin Fahri",
+      "authorUrl": "https://www.pexels.com/@diyadinfahri",
+      "site": "Pexels"
+    },
+    {
+      "url": "https://images.pexels.com/photos/33656737/pexels-photo-33656737.jpeg",
+      "page": "https://www.pexels.com/photo/33656737/",
+      "author": "Vladimir Srajber",
+      "authorUrl": "https://www.pexels.com/@vladimirsrajber",
+      "site": "Pexels"
+    },
+    {
+      "url": "https://images.pexels.com/photos/7211127/pexels-photo-7211127.jpeg",
+      "page": "https://www.pexels.com/photo/7211127/",
+      "author": "Francesco Ungaro",
+      "authorUrl": "https://www.pexels.com/@francesco-ungaro",
+      "site": "Pexels"
+    },
+    {
+      "url": "https://images.pexels.com/photos/15652927/pexels-photo-15652927.jpeg",
+      "page": "https://www.pexels.com/photo/15652927/",
+      "author": "Mographe",
+      "authorUrl": "https://www.pexels.com/@mographe",
+      "site": "Pexels"
+    }
+  ]
+}
