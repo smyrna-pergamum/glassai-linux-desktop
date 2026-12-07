@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr" class="theme-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'">
+  <title>GlassAI Desktop</title>
+  <link rel="stylesheet" href="vendor/inter/inter.css">
+  <link rel="stylesheet" href="vendor/tailwind.css">
+  <link rel="stylesheet" href="css/glass.css">
+</head>
+<body id="desktop-body" class="wallpaper-dark h-screen w-screen overflow-hidden relative transition-colors duration-500">
+  <!-- light orbs behind the glass -->
+  <div class="glass-orb-1 fixed top-[12%] left-[18%] w-96 h-96 rounded-full bg-blue-500/30 blur-[90px] pointer-events-none z-0" data-orb></div>
+  <div class="glass-orb-2 fixed bottom-[15%] right-[16%] w-[440px] h-[440px] rounded-full bg-indigo-500/25 blur-[110px] pointer-events-none z-0" data-orb></div>
+  <div class="fixed top-[45%] left-[48%] -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-cyan-400/20 blur-[95px] pointer-events-none z-0" data-orb></div>
+
+  <!-- wave -->
+  <svg id="waves" class="absolute inset-0 w-full h-full pointer-events-none opacity-65" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-120 620C180 430 420 760 760 540C1100 320 1280 580 1560 410" stroke="url(#waveGrad1)" stroke-width="48" stroke-linecap="round"/>
+    <path d="M-100 680C220 510 470 810 810 590C1150 370 1310 620 1580 460" stroke="url(#waveGrad2)" stroke-width="28" stroke-linecap="round"/>
+    <path d="M-80 560C240 380 490 680 830 470C1170 260 1330 510 1600 350" stroke="url(#waveGrad3)" stroke-width="18" stroke-linecap="round"/>
+    <defs>
+      <linearGradient id="waveGrad1" x1="0" y1="500" x2="1440" y2="400" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.15"/><stop offset="50%" stop-color="#3b82f6" stop-opacity="0.55"/><stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.1"/>
+      </linearGradient>
+      <linearGradient id="waveGrad2" x1="0" y1="550" x2="1440" y2="450" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0284c7" stop-opacity="0.1"/><stop offset="50%" stop-color="#60a5fa" stop-opacity="0.45"/><stop offset="100%" stop-color="#1e40af" stop-opacity="0.1"/>
+      </linearGradient>
+      <linearGradient id="waveGrad3" x1="0" y1="400" x2="1440" y2="300" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.05"/><stop offset="50%" stop-color="#93c5fd" stop-opacity="0.35"/><stop offset="100%" stop-color="#2563eb" stop-opacity="0.05"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- desktop shortcuts -->
+  <div id="shortcuts" class="fixed left-6 top-20 flex flex-col gap-4 z-10"></div>
+
+  <script src="vendor/lucide.min.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/desktop.js"></script>
+</body>
+</html>

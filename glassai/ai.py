@@ -137,8 +137,10 @@ class OpenAICompatProvider:
         api_key: str = "",
         temperature: float = 0.7,
         timeout: float = DEFAULT_TIMEOUT,
+        thinking: bool = True,
     ) -> None:
         self.base_url = (base_url or "").rstrip("/")
+        self.thinking = thinking
         self.model = model
         self.api_key = api_key
         self.temperature = temperature
@@ -179,10 +181,21 @@ class OpenAICompatProvider:
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
+        if not self.thinking:
+            # reasoning models (Qwen 3.5, Gemma 4) answer much faster without thinking
+            payload["reasoning_effort"] = "none"
 
-        data = http_json(
-            "POST", self._url("chat/completions"), payload, self.api_key, self.timeout
-        )
+        try:
+            data = http_json(
+                "POST", self._url("chat/completions"), payload, self.api_key, self.timeout
+            )
+        except AIError as err:
+            if "reasoning_effort" not in payload or "HTTP 4" not in str(err):
+                raise
+            payload.pop("reasoning_effort")
+            data = http_json(
+                "POST", self._url("chat/completions"), payload, self.api_key, self.timeout
+            )
         choices = data.get("choices") or []
         if not choices:
             raise AIError(f"Yanıtta 'choices' yok: {_short(json.dumps(data))}")
@@ -338,6 +351,7 @@ def _http_provider(settings: dict) -> OpenAICompatProvider:
         api_key=provider.get("api_key", ""),
         temperature=float(ai.get("temperature", 0.7) or 0.7),
         timeout=float(ai.get("request_timeout", DEFAULT_TIMEOUT) or DEFAULT_TIMEOUT),
+        thinking=bool(ai.get("thinking", False)) or engine != "local",
     )
 
 
@@ -444,7 +458,7 @@ class AIEngine:
     def _handle_ask(self, history: list[dict], on_event) -> None:
         settings = self._settings
         ai = settings.get("ai", {})
-        engine = ai.get("engine", "magnitude")
+        engine = ai.get("engine", "local")
         system_prompt = (ai.get("system_prompt") or "").strip()
 
         if engine in ("claude", "codex"):

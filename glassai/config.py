@@ -22,8 +22,8 @@ NOTES_FILE = os.path.join(CONFIG_DIR, "notes.txt")
 
 # Engine ids and the labels shown in the settings window.
 ENGINE_CHOICES = [
+    ("local", "Yerel model (Ollama / llama.cpp / LM Studio)"),
     ("magnitude", "Magnitude (yerel motor)"),
-    ("local", "Yerel OpenAI uyumlu (Ollama / LM Studio / llama.cpp)"),
     ("api", "Uzak API (OpenAI uyumlu)"),
     ("claude", "Claude Code (CLI)"),
     ("codex", "OpenAI Codex (CLI)"),
@@ -37,8 +37,9 @@ DEFAULT_SETTINGS = {
     "pinned": {"files": True, "browser": True, "notes": False, "settings": False},
     "window_geometry": {},
     "ai": {
-        "engine": "magnitude",
+        "engine": "local",
         "temperature": 0.7,
+        "thinking": False,
         "request_timeout": 180,
         "system_prompt": (
             "Sen GlassAI masaüstü ortamının asistanısın. Kısa, net ve Türkçe yanıt ver. "
@@ -77,20 +78,9 @@ DEFAULT_SETTINGS = {
         # MCP tool servers.  Tools are offered to the model of the
         # OpenAI-compatible engines (magnitude / local / api).
         "mcp": {
-            "enabled": True,
+            # Off by default: small local models get slow with many tool schemas.
+            "enabled": False,
             "servers": [
-                {
-                    "name": "claude-code",
-                    "command": "claude",
-                    "args": "mcp serve",
-                    "enabled": True,
-                },
-                {
-                    "name": "codex",
-                    "command": "codex",
-                    "args": "mcp-server",
-                    "enabled": False,
-                },
                 {
                     # The governance engine ships with GlassAI: every agent
                     # action goes through policy, approval and the audit log.
@@ -98,6 +88,18 @@ DEFAULT_SETTINGS = {
                     "command": "glassai-agent",
                     "args": "mcp",
                     "enabled": True,
+                },
+                {
+                    "name": "claude-code",
+                    "command": "claude",
+                    "args": "mcp serve",
+                    "enabled": False,
+                },
+                {
+                    "name": "codex",
+                    "command": "codex",
+                    "args": "mcp-server",
+                    "enabled": False,
                 },
             ],
         },
@@ -172,7 +174,7 @@ def load_settings(path: str | None = None) -> dict:
         settings = deep_merge(settings, stored)
 
     if settings["ai"].get("engine") not in ENGINE_IDS:
-        settings["ai"]["engine"] = "magnitude"
+        settings["ai"]["engine"] = "local"
     return settings
 
 
@@ -212,7 +214,7 @@ def save_settings(settings: dict, path: str | None = None) -> None:
 def provider_settings(settings: dict) -> tuple[str, dict]:
     """Return ``(engine_id, provider_dict)`` for the selected AI engine."""
     ai = settings.get("ai", {})
-    engine = ai.get("engine", "magnitude")
+    engine = ai.get("engine", "local")
     provider = copy.deepcopy(ai.get("providers", {}).get(engine, {}))
     return engine, provider
 
@@ -246,7 +248,7 @@ def mcp_signature(settings: dict) -> str:
 
 
 def engine_label(settings: dict) -> str:
-    engine = settings.get("ai", {}).get("engine", "magnitude")
+    engine = settings.get("ai", {}).get("engine", "local")
     return ENGINE_LABELS.get(engine, engine)
 
 

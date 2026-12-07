@@ -1,0 +1,89 @@
+# GlassAI — Openbox theme for windows of other applications (Firefox, terminal…).
+# Dark translucent navy title bars that match the GlassAI glass windows.
+
+border.width: 0
+padding.width: 8
+padding.height: 6
+window.handle.width: 0
+window.client.padding.width: 0
+window.client.padding.height: 0
+menu.overlap.x: 0
+menu.overlap.y: 0
+menu.border.width: 0
+osd.border.width: 0
+
+window.active.title.bg: flat solid
+window.active.title.bg.color: #0f1d3a
+window.active.label.bg: parentrelative
+window.active.label.text.color: #f1f5f9
+window.active.label.text.font: shadow=n
+window.active.button.unpressed.bg: parentrelative
+window.active.button.unpressed.image.color: #cbd5e1
+window.active.button.hover.bg: flat solid
+window.active.button.hover.bg.color: #1e3a6e
+window.active.button.hover.image.color: #ffffff
+window.active.button.pressed.bg: flat solid
+window.active.button.pressed.bg.color: #2563eb
+window.active.button.pressed.image.color: #ffffff
+window.active.button.disabled.bg: parentrelative
+window.active.button.disabled.image.color: #475569
+window.active.button.toggled.bg: parentrelative
+window.active.button.toggled.image.color: #38bdf8
+window.active.client.color: #0f1d3a
+window.active.handle.bg: flat solid
+window.active.handle.bg.color: #0f1d3a
+window.active.grip.bg: flat solid
+window.active.grip.bg.color: #0f1d3a
+window.active.border.color: #1e3a6e
+window.active.title.separator.color: #1e3a6e
+
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: #0b1530
+window.inactive.label.bg: parentrelative
+window.inactive.label.text.color: #94a3b8
+window.inactive.button.unpressed.bg: parentrelative
+window.inactive.button.unpressed.image.color: #64748b
+window.inactive.button.hover.bg: flat solid
+window.inactive.button.hover.bg.color: #1e3a6e
+window.inactive.button.hover.image.color: #e2e8f0
+window.inactive.button.pressed.bg: flat solid
+window.inactive.button.pressed.bg.color: #2563eb
+window.inactive.button.pressed.image.color: #ffffff
+window.inactive.button.disabled.bg: parentrelative
+window.inactive.button.disabled.image.color: #334155
+window.inactive.button.toggled.bg: parentrelative
+window.inactive.button.toggled.image.color: #38bdf8
+window.inactive.client.color: #0b1530
+window.inactive.handle.bg: flat solid
+window.inactive.handle.bg.color: #0b1530
+window.inactive.grip.bg: flat solid
+window.inactive.grip.bg.color: #0b1530
+window.inactive.border.color: #0b1530
+window.inactive.title.separator.color: #0b1530
+
+window.label.text.justify: center
+
+menu.title.bg: flat solid
+menu.title.bg.color: #0f1d3a
+menu.title.text.color: #f1f5f9
+menu.title.text.justify: left
+menu.items.bg: flat solid
+menu.items.bg.color: #0b1530
+menu.items.text.color: #e2e8f0
+menu.items.disabled.text.color: #64748b
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: #2563eb
+menu.items.active.text.color: #ffffff
+menu.separator.color: #1e3a6e
+menu.separator.width: 1
+menu.separator.padding.width: 6
+menu.separator.padding.height: 3
+
+osd.bg: flat solid
+osd.bg.color: #0f1d3a
+osd.label.bg: parentrelative
+osd.label.text.color: #e2e8f0
+osd.hilight.bg: flat solid
+osd.hilight.bg.color: #38bdf8
+osd.unhilight.bg: flat solid
+osd.unhilight.bg.color: #1e293b

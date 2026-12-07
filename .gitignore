@@ -22,3 +22,8 @@ desktop.ini
 
 # Runtime
 *.log
+
+# Node / Electron
+node_modules/
+ui/vendor/
+release/

@@ -15,10 +15,12 @@ def tmp_settings(tmp_path):
 
 def test_defaults_are_complete():
     settings = config.load_settings(MISSING)
-    assert settings["ai"]["engine"] == "magnitude"
+    assert settings["ai"]["engine"] == "local"
+    assert settings["ai"]["thinking"] is False
     assert settings["ai"]["providers"]["magnitude"]["base_url"].startswith(
         "http://127.0.0.1:10100"
     )
+    assert settings["ai"]["providers"]["local"]["base_url"] == "http://127.0.0.1:11434/v1"
     assert {s["name"] for s in settings["ai"]["mcp"]["servers"]} == {
         "claude-code",
         "codex",
@@ -61,7 +63,7 @@ def test_unknown_engine_falls_back(tmp_settings):
     settings = config.load_settings(str(tmp_settings))
     settings["ai"]["engine"] = "does-not-exist"
     config.save_settings(settings, str(tmp_settings))
-    assert config.load_settings(str(tmp_settings))["ai"]["engine"] == "magnitude"
+    assert config.load_settings(str(tmp_settings))["ai"]["engine"] == "local"
 
 
 def test_legacy_state_is_migrated(tmp_path):
@@ -76,9 +78,13 @@ def test_legacy_state_is_migrated(tmp_path):
 def test_enabled_mcp_servers():
     settings = config.load_settings(MISSING)
     servers = config.enabled_mcp_servers(settings)
-    names = [server["name"] for server in servers]
-    assert "claude-code" in names
-    assert "codex" not in names  # disabled by default
+    assert servers == []  # MCP is off by default (small local models)
+
+    settings["ai"]["mcp"]["enabled"] = True
+    names = [server["name"] for server in config.enabled_mcp_servers(settings)]
+    assert "glassai-governance" in names
+    assert "claude-code" not in names  # disabled by default
+    assert "codex" not in names
 
     settings["ai"]["mcp"]["enabled"] = False
     assert config.enabled_mcp_servers(settings) == []
@@ -87,12 +93,13 @@ def test_enabled_mcp_servers():
 def test_provider_settings_points_at_selected_engine():
     settings = config.load_settings(MISSING)
     engine, provider = config.provider_settings(settings)
-    assert engine == "magnitude"
-    assert provider["base_url"].endswith("/inference/v1")
+    assert engine == "local"
+    assert provider["base_url"].endswith(":11434/v1")
 
 
 def test_mcp_signature_changes_with_servers():
     settings = config.load_settings(MISSING)
+    settings["ai"]["mcp"]["enabled"] = True
     first = config.mcp_signature(settings)
     settings["ai"]["mcp"]["servers"][0]["args"] = "mcp serve --verbose"
     assert config.mcp_signature(settings) != first

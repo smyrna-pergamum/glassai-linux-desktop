@@ -212,6 +212,7 @@ def build_completer(settings: dict):
         api_key=provider.get("api_key", ""),
         temperature=temperature,
         timeout=float(ai.get("request_timeout", 180) or 180),
+        thinking=bool(ai.get("thinking", False)) or engine != "local",
     )
 
     def complete_http(prompt: str) -> str:

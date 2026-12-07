@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr" class="theme-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'">
+  <title>GlassAI Panel</title>
+  <link rel="stylesheet" href="vendor/inter/inter.css">
+  <link rel="stylesheet" href="vendor/tailwind.css">
+  <link rel="stylesheet" href="css/glass.css">
+</head>
+<body class="h-screen w-screen overflow-hidden bg-transparent">
+  <!-- centred dock -->
+  <footer class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30">
+    <div id="bottom-dock" class="flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-2xl glass-dock transition-all duration-300">
+      <!-- start button (four squares) -->
+      <button id="start-btn" class="group relative p-2 rounded-xl hover:bg-white/10 transition-all active:scale-95" title="Başlat (Super)">
+        <div class="grid grid-cols-2 gap-0.5 w-5 h-5">
+          <span class="bg-sky-400 rounded-[2px] group-hover:bg-sky-300 transition"></span>
+          <span class="bg-blue-500 rounded-[2px] group-hover:bg-blue-400 transition"></span>
+          <span class="bg-blue-500 rounded-[2px] group-hover:bg-blue-400 transition"></span>
+          <span class="bg-indigo-500 rounded-[2px] group-hover:bg-indigo-400 transition"></span>
+        </div>
+      </button>
+
+      <div class="h-6 w-[1px] bg-white/15 mx-0.5"></div>
+
+      <!-- AI assistant -->
+      <button id="ai-btn" class="ai-orb-btn keep-white relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white font-medium text-xs shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+        title="AI Asistan (sağ tık: seçenekler)">
+        <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+        <span class="tracking-wide">AI Asistan</span>
+        <span id="ai-indicator" class="hidden absolute -bottom-1 left-1/2 -translate-x-1/2 h-1 rounded-full transition-all"></span>
+      </button>
+
+      <div class="h-6 w-[1px] bg-white/15 mx-0.5"></div>
+
+      <!-- pinned + running apps -->
+      <div id="taskbar-apps" class="flex items-center gap-1.5"></div>
+    </div>
+  </footer>
+
+  <!-- system widget, no background (adapts to wallpaper) -->
+  <div id="system-status-widget" class="fixed bottom-4 right-6 z-30 flex items-center gap-3.5 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)] transition-colors duration-300 h-12">
+    <button id="net-btn" class="hover:opacity-75 transition" title="Ağ"><i data-lucide="wifi" class="w-4 h-4"></i></button>
+    <button id="vol-btn" class="hover:opacity-75 transition hidden" title="Ses"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+    <button id="lang-btn" class="text-xs font-semibold tracking-wider hover:opacity-75 transition px-1" title="Klavye dilini değiştir">TR</button>
+    <button id="bat-btn" class="flex items-center gap-1 text-xs font-medium hover:opacity-75 transition hidden" title="Batarya">
+      <i data-lucide="battery" class="w-4 h-4" id="bat-icon"></i><span id="bat-text"></span>
+    </button>
+    <button id="clock-btn" class="text-right leading-tight pl-1 hover:opacity-75">
+      <div id="live-clock" class="text-xs font-semibold tracking-tight">--:--</div>
+      <div id="live-date" class="text-[10px] opacity-85"></div>
+    </button>
+  </div>
+
+  <script src="vendor/lucide.min.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/panel.js"></script>
+</body>
+</html>
