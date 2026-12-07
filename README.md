@@ -18,7 +18,7 @@ The UI matches the HTML prototypes in [`web-prototype/`](web-prototype/). It run
 on Electron, so CSS `backdrop-filter` and real glassmorphism work, and the
 **picom** compositor blurs whatever sits behind a window.
 
-> **Status 0.4.0.** The shell was rewritten from GTK4 to Electron, because GTK CSS
+> **Status 0.5.0.** Eight system tools were added (see below). **0.4.0:** The shell was rewritten from GTK4 to Electron, because GTK CSS
 > cannot do `backdrop-filter`. The Python agent (policy, approvals, audit, tools)
 > stayed and is attached through a JSON-lines bridge. The window screenshots are real
 > captures of the application (`GLASSAI_SNAPSHOT`).
@@ -108,12 +108,37 @@ OCR, network. Also available as `glassai-agent` CLI and MCP server.
 
 ---
 
+## System tools
+
+Eight tools from the same author ship with GlassAI. They are ports of the
+smyrna-pergamum Windows/Tauri apps, with Linux backends. Each one opens in
+GlassAI's glass frame and is listed under **System tools** in the start menu.
+
+| Tool | What it does on Linux |
+| --- | --- |
+| **Muster** | Task manager: processes, performance, startup apps (XDG autostart), users, systemd services |
+| **Binnacle** | Resource manager: CPU/memory/disk/network/GPU, local AI servers (Ollama, llama.cpp, LM Studio), process explorer, diagnostics |
+| **NAVARCH** | System properties: hardware, software, security checks, disks, services, events, kernel parameters |
+| **Bosun** | Device manager: sysfs device tree (PCI, USB, ACPI), drivers, driver unbind/bind, PCI rescan |
+| **Bridge** | Computer management: services, journal, timers/cron, disks, users, network, firewall, software, power, storage analyzer |
+| **Logbook** | Settings editor for dconf/GSettings and GlassAI's own settings, with backup, restore and an audit log |
+| **SPINNAKER** | Theme studio: 68 themes and wallpaper generators; applying one sets the GlassAI wallpaper, accent colour and GTK dark/light mode |
+| **Heliograph** | On-screen keyboard that never takes focus; labels follow the xkb layout (TR/US/DE…), typing through XTest |
+
+Changes that need root (ending another user's process, stopping a service,
+unbinding a driver) go through **polkit** (`pkexec`), are confirmed in the app
+first and written to the tool's audit log. The sources are in [`tools/`](tools/)
+(frontends) and [`electron/tools/`](electron/tools/) (Linux backends);
+`npm run build:tools` builds them.
+
+---
+
 ## Install
 
 ### Ubuntu / Debian (.deb, recommended for the desktop session)
 
 ```bash
-sudo apt install ./GlassAI-Desktop-0.4.0-amd64.deb
+sudo apt install ./GlassAI-Desktop-0.5.0-amd64.deb
 ```
 
 The package pulls in `openbox`, `picom`, `wmctrl`, `xdotool` and `x11-utils`. It
@@ -128,8 +153,8 @@ registers the **GlassAI** login session, `/usr/bin/glassai-desktop`,
 ### AppImage (try it without installing, inside your current desktop)
 
 ```bash
-chmod +x GlassAI-Desktop-0.4.0-x86_64.AppImage
-./GlassAI-Desktop-0.4.0-x86_64.AppImage          # app mode: opens as normal windows
+chmod +x GlassAI-Desktop-0.5.0-x86_64.AppImage
+./GlassAI-Desktop-0.5.0-x86_64.AppImage          # app mode: opens as normal windows
 ```
 
 ### A local model
@@ -152,6 +177,8 @@ The quickest test uses the **Linux Mint 22.3 XFCE live ISO** (2.9 GB). Nothing i
 npm run dist   # or copy a released .deb into release\
 .\scripts\vm\mint-live-test.ps1 -Iso "$HOME\Downloads\linuxmint-22.3-xfce-64bit.iso"
 ```
+
+Or double-click **`scripts/vm/GlassAI-Mint-Test.cmd`**: it downloads the ISO on first use (SHA-256 checked) and does the rest.
 
 The script creates the VM `GlassAI-Mint` (4 GB RAM, 4 CPUs, 3D acceleration, NAT with
 `--nat-localhostreachable1 on`). It serves `release` at `http://10.0.2.2:8765` and types

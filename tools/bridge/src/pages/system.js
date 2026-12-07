@@ -24,7 +24,7 @@ export async function services(root, params = {}) {
     sort: 0,
     columns: [
       { key: 'display', label: 'Service', render: (s) => `<b>${esc(s.display)}</b><small class="block mono">${esc(s.name)}</small>` },
-      { key: 'state', label: 'State', width: '110px', render: (s) => (isTauri ? `${tag(s.state, s.state === 'Failed' ? 'bad' : undefined)}${s.sub && !['running', 'dead'].includes(s.sub) ? ` <small class="faint">${esc(s.sub)}</small>` : ''}` : tag(s.state)) },
+      { key: 'state', label: 'State', width: isTauri ? '150px' : '110px', render: (s) => (isTauri ? `${tag(s.state, s.state === 'Failed' ? 'bad' : undefined)}${s.sub && !['running', 'dead'].includes(s.sub) ? ` <small class="faint">${esc(s.sub)}</small>` : ''}` : tag(s.state)) },
       { key: 'start', label: isTauri ? 'Enablement' : 'Startup type', width: '130px', render: (s) => `<span class="${s.start === 'Disabled' || s.start === 'Masked' ? 'faint' : ''}">${esc(s.start)}</span>` },
       { key: 'account', label: isTauri ? 'User' : 'Log on as', width: isTauri ? '120px' : '220px', cls: 'clip' },
       { key: 'pid', label: 'PID', width: '70px', align: 'r', mono: true, render: (s) => (s.pid ? s.pid : '—') },

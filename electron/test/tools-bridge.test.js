@@ -96,6 +96,7 @@ test("passwd, group, lastlog, who, login.defs", () => {
   assert.equal(ll.jan, "2025-03-04T09:15:02.000Z");
   const who = P.parseWho("jan      seat0        2025-03-04 10:15 (login screen)\njan      pts/1        2025-03-04 11:00 (10.0.0.5)\n");
   assert.deepEqual(who[1], { user: "jan", line: "pts/1", since: "2025-03-04 11:00", from: "10.0.0.5" });
+  assert.deepEqual(P.parseWho("root     pts/3        Dec  7 15:27 (:0)\n")[0], { user: "root", line: "pts/3", since: "Dec  7 15:27", from: ":0" });
   assert.equal(P.parseLoginDefs("# x\nPASS_MAX_DAYS\t99999\nUID_MIN 1000\n").UID_MIN, "1000");
 });
 

@@ -576,7 +576,8 @@ async function services() {
     const t = await out("systemctl", ["show", "-p", SHOW_PROPS, "--", ...names.slice(i, i + 150)], { timeout: 30000 });
     rows.push(...P.parseSystemctlShow(t));
   }
-  return rows.filter((o) => o.Id && o.LoadState !== "not-found").map(P.mapService);
+  const seen = new Set(); // aliases resolve to the same unit Id
+  return rows.filter((o) => o.Id && o.LoadState !== "not-found" && !seen.has(o.Id) && seen.add(o.Id)).map(P.mapService);
 }
 
 async function serviceDetails(name) {

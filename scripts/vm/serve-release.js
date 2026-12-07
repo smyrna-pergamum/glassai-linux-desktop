@@ -18,5 +18,7 @@ http
     res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": fs.statSync(file).size });
     fs.createReadStream(file).pipe(res);
     console.log(`${new Date().toISOString()} GET ${name}`);
+    // SERVE_ONCE=1 (mint-live-test.ps1): stop after the first complete download
+    if (process.env.SERVE_ONCE === "1") res.on("finish", () => setTimeout(() => process.exit(0), 500));
   })
   .listen(port, "127.0.0.1", () => console.log(`release/ → http://10.0.2.2:${port}/ (in the VM)`));

@@ -18,7 +18,7 @@ Arayüz [`web-prototype/`](web-prototype/) içindeki HTML prototiplerle aynıdı
 Electron üzerinde çalıştığı için CSS `backdrop-filter` ve gerçek cam efekti çalışır.
 Pencerenin arkasındaki her şey **picom** compositor'ı ile bulanıklaştırılır.
 
-> **Durum 0.4.0.** Kabuk GTK4'ten Electron'a yeniden yazıldı, çünkü GTK CSS
+> **Durum 0.5.0.** Sekiz sistem aracı eklendi (aşağıda). **0.4.0:** Kabuk GTK4'ten Electron'a yeniden yazıldı, çünkü GTK CSS
 > `backdrop-filter` desteklemiyor. Python ajanı (politika, onay, denetim, araçlar)
 > korundu ve JSON-lines köprüsüyle bağlandı. Pencere görüntüleri uygulamanın gerçek
 > ekran görüntüleridir (`GLASSAI_SNAPSHOT`).
@@ -103,12 +103,37 @@ Python ile yazılmış, denetimli bir ajandır:
 
 ---
 
+## Sistem araçları
+
+Aynı yazarın sekiz aracı GlassAI ile birlikte gelir. smyrna-pergamum'daki
+Windows/Tauri uygulamalarının Linux'a taşınmış hâlleridir. Her biri GlassAI'nin
+cam çerçevesinde açılır ve Başlat menüsünde **Sistem Araçları** altında listelenir.
+
+| Araç | Linux'ta ne yapar |
+| --- | --- |
+| **Muster** | Görev yöneticisi: süreçler, performans, başlangıç uygulamaları (XDG autostart), kullanıcılar, systemd servisleri |
+| **Binnacle** | Kaynak yöneticisi: CPU/bellek/disk/ağ/GPU, yerel AI sunucuları (Ollama, llama.cpp, LM Studio), süreç gezgini, tanılama |
+| **NAVARCH** | Sistem özellikleri: donanım, yazılım, güvenlik denetimleri, diskler, servisler, olaylar, çekirdek parametreleri |
+| **Bosun** | Aygıt yöneticisi: sysfs aygıt ağacı (PCI, USB, ACPI), sürücüler, sürücü ayırma/bağlama, PCI yeniden tarama |
+| **Bridge** | Bilgisayar yönetimi: servisler, günlük (journal), zamanlayıcılar/cron, diskler, kullanıcılar, ağ, güvenlik duvarı, yazılım, güç, depolama analizi |
+| **Logbook** | dconf/GSettings ve GlassAI ayarları için ayar düzenleyici; yedekleme, geri yükleme ve denetim kaydı |
+| **SPINNAKER** | Tema stüdyosu: 68 tema ve duvar kâğıdı üreticileri; bir tema uygulanınca GlassAI duvar kâğıdı, vurgu rengi ve GTK koyu/açık modu değişir |
+| **Heliograph** | Odağı hiç almayan ekran klavyesi; tuş etiketleri xkb düzenini izler (TR/US/DE…), yazma XTest ile |
+
+Yönetici yetkisi isteyen değişiklikler (başka kullanıcının sürecini sonlandırma,
+servis durdurma, sürücü ayırma) **polkit** (`pkexec`) üzerinden yapılır. Uygulama
+önce onay ister ve işlemi aracın denetim kaydına yazar. Kaynaklar [`tools/`](tools/)
+(arayüzler) ve [`electron/tools/`](electron/tools/) (Linux arka uçları) altında;
+`npm run build:tools` ile derlenir.
+
+---
+
 ## Kurulum
 
 ### Ubuntu / Debian (.deb, masaüstü oturumu için önerilir)
 
 ```bash
-sudo apt install ./GlassAI-Desktop-0.4.0-amd64.deb
+sudo apt install ./GlassAI-Desktop-0.5.0-amd64.deb
 ```
 
 Paket `openbox`, `picom`, `wmctrl`, `xdotool` ve `x11-utils` bağımlılıklarını da
@@ -123,8 +148,8 @@ kurar. **GlassAI** giriş oturumunu ve `glassai-desktop`, `glassai-session`,
 ### AppImage (kurmadan, mevcut masaüstünüzde deneyin)
 
 ```bash
-chmod +x GlassAI-Desktop-0.4.0-x86_64.AppImage
-./GlassAI-Desktop-0.4.0-x86_64.AppImage          # uygulama modu: normal pencereler olarak açılır
+chmod +x GlassAI-Desktop-0.5.0-x86_64.AppImage
+./GlassAI-Desktop-0.5.0-x86_64.AppImage          # uygulama modu: normal pencereler olarak açılır
 ```
 
 ### Yerel model
@@ -148,6 +173,8 @@ hiçbir şey kurulmaz, parola da gerekmez:
 npm run dist   # ya da yayımlanmış .deb dosyasını release\ içine koyun
 .\scripts\vm\mint-live-test.ps1 -Iso "$HOME\Downloads\linuxmint-22.3-xfce-64bit.iso"
 ```
+
+Ya da **`scripts/vm/GlassAI-Mint-Test.cmd`** dosyasına çift tıklayın: ISO ilk seferde indirilir (SHA-256 denetlenir), gerisini betik yapar.
 
 Betik `GlassAI-Mint` adlı bir sanal makine oluşturur (4 GB RAM, 4 CPU, 3D hızlandırma,
 `--nat-localhostreachable1 on` ile NAT). `release` klasörünü `http://10.0.2.2:8765`

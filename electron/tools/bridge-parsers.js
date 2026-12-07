@@ -727,7 +727,7 @@ function parseWho(text) {
     .split("\n")
     .filter((l) => l.trim())
     .map((l) => {
-      const m = /^(\S+)\s+(\S+)\s+(\d{4}-\d{2}-\d{2} \d{2}:\d{2})\s*(?:\((.*)\))?/.exec(l);
+      const m = /^(\S+)\s+(\S+)\s+(\d{4}-\d{2}-\d{2} \d{2}:\d{2}|[A-Z][a-z]{2}\s+\d{1,2}\s+\d{2}:\d{2})\s*(?:\((.*)\))?/.exec(l);
       return m ? { user: m[1], line: m[2], since: m[3], from: m[4] || "" } : { user: l.trim(), line: "", since: "", from: "" };
     });
 }

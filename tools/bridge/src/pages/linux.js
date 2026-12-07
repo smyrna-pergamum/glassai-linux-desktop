@@ -367,7 +367,7 @@ export async function security(root, params = {}) {
 
 // ───────────────────────────── Registry → Logbook ─────────────────────────────
 export async function registry(root, params = {}) {
-  root.innerHTML = `<div class="callout info">${icon('info')}<div><b>Linux has no registry</b><small>Desktop and application settings live in <b>dconf</b> (GSettings); system settings live in text files under /etc. GlassAI's own settings are a hive in Logbook too.</small></div></div>
+  root.innerHTML = `<div class="callout info">${icon('info')}<div><b>Linux has no registry</b><small>Desktop and application settings live in dconf (GSettings); system settings live in text files under /etc. GlassAI's own settings are a hive in Logbook too.</small></div></div>
     <div class="grid g2">${panel('Logbook · dconf Editor', `<p>Browse and edit dconf keys with GVariant type checking. Every change is backed up first (<code>dconf dump</code>), can be restored, and is written to an audit log.</p><div class="btn-row"><button class="btn primary" id="rgOpen">${icon('external')} Open Logbook</button></div>`)}
     ${panel('Where Windows settings live on Linux', kv([['HKCU\\Software', 'dconf (<code>/org/gnome/…</code>), ~/.config'], ['HKLM\\SOFTWARE', '/etc, /usr/share/glib-2.0/schemas'], ['Services', 'systemd units → Services'], ['Run keys', 'XDG autostart → Software · Autostart'], ['Policies', 'dconf locks in /etc/dconf/db']]))}</div>`;
   const open = () => api.launch('logbook').catch((e) => toast(String(e?.message || e), 'bad'));

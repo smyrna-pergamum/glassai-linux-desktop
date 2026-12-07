@@ -66,7 +66,7 @@ html[data-glassai][data-theme='light'] .adapter,
 html[data-glassai][data-theme='light'] .host,
 html[data-glassai][data-theme='light'] .plan,
 html[data-glassai][data-theme='light'] .disk-row { box-shadow: 0 8px 26px rgba(20, 40, 80, .10); }
-html[data-glassai] .hero .stat { background: transparent; border: 0; box-shadow: none; }
+html[data-glassai] .hero .stat { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* Frosted surfaces */
 html[data-glassai] .sidebar,

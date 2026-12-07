@@ -30,10 +30,12 @@
         </div>`;
       G.icons();
       // the tool's view covers this area; drop the spinner so it can't show through
-      G.on("tool:loaded", () => {
+      const clear = () => {
         const box = document.getElementById("tool-loading");
         if (box) box.innerHTML = "";
-      });
+      };
+      G.on("tool:loaded", clear);
+      setTimeout(clear, 4000);
     },
   };
 })();
