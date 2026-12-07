@@ -1,0 +1,13 @@
+#!/bin/sh
+# GlassAI governed system agent (CLI and MCP server):
+#   glassai-agent "hedef"     run a goal with approvals in the terminal
+#   glassai-agent mcp         serve the governed toolset over MCP (stdio)
+#   glassai-agent policy      show the active policy
+# The Python package ships inside the GlassAI Desktop resources.
+for dir in "/opt/GlassAI Desktop/resources" "$(dirname "$(readlink -f "$0")")/.."; do
+    if [ -d "$dir/glassai" ]; then
+        PYTHONPATH="$dir${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m glassai.agent "$@"
+    fi
+done
+echo "glassai-agent: glassai Python paketi bulunamadı" >&2
+exit 1

@@ -1,443 +1,213 @@
 # GlassAI Desktop
 
-**Linux için, işletim sistemi düzeyinde bir yapay zekâ ajanına sahip glassmorphism masaüstü kabuğu — Python, GTK4 ve Libadwaita.**
+**Linux için cam efektli (glassmorphism), yerel yapay zekâ asistanlı ve denetimli sistem ajanlı masaüstü ortamı.**
 
 [English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md)
 
-![GlassAI Desktop kabuğu Xvfb altında çalıştırılıyor](docs/screenshots/gtk-shell-xvfb.png)
+![GlassAI oturumu: Openbox + picom + Electron kabuğu](docs/screenshots/session.png)
 
-**GlassAI Desktop Xvfb altında çalışır — gerçek GTK4 yakalama.**
+*Masaüstü katmanı, üst çubuk, panel, Dosyalar ve AI Asistan. Görüntü her pencerenin
+gerçek ekran görüntüsünden birleştirildi; picom'un pencere arkası bulanıklığı burada görünmez.*
 
-GlassAI Desktop gerçek bir GTK4 kabuğudur: yüzen bir arama çubuğu, masaüstü kısayolları,
-kabuk içi bir tuval üzerinde serbestçe sürüklenip boyutlandırılabilen pencereler, bir dock,
-çerçevesiz bir sistem bileşeni — ve gerçekten bir modele konuşan bir yapay zekâ asistanı.
+GlassAI, giriş ekranında GNOME, KDE veya XFCE'nin yanında seçilebilen bir masaüstü
+ortamıdır. Masaüstü, dock paneli, üst arama çubuğu, başlat menüsü ve kendi
+uygulamaları vardır: AI Asistan, Dosyalar, Sistem Ajanı, Notlar, Ayarlar. Diğer tüm
+Linux uygulamalarının pencerelerini de yönetir.
 
-Bunun üzerine, makineyi inceleyip yönetebilen ve yönetişim altında çalışan bir **sistem ajanı**
-gelir: komut çalıştırma, dosya okuma ve yazma, klavye ve fare denetimi, ekran görüntüsü alma ve
-OCR, servisleri, çekirdek günlüklerini, donanımı ve paketleri inceleme.
+Arayüz [`web-prototype/`](web-prototype/) içindeki HTML prototiplerle aynıdır.
+Electron üzerinde çalıştığı için CSS `backdrop-filter` ve gerçek cam efekti çalışır.
+Pencerenin arkasındaki her şey **picom** compositor'ı ile bulanıklaştırılır.
 
-> **Durum 0.3.0.** Yapay zekâ motorları ve ajan arac seti gerçek servisleri ve gerçek sistem
-> araçlarını çağırır. Kabuk Xvfb ortamında başı çekmeden çalışılır; aşağıdaki ekran
-> görüntüleri **GTK4 uygulamasının gerçek ekran görüntüleridir**. Bu dosyanın altındaki
-> web prototip önizlemeleri orijinal HTML prototipinin tasarım renderleridir.
+> **Durum 0.4.0.** Kabuk GTK4'ten Electron'a yeniden yazıldı, çünkü GTK CSS
+> `backdrop-filter` desteklemiyor. Python ajanı (politika, onay, denetim, araçlar)
+> korundu ve JSON-lines köprüsüyle bağlandı. Pencere görüntüleri uygulamanın gerçek
+> ekran görüntüleridir (`GLASSAI_SNAPSHOT`).
 
 ---
 
 ## Ekran görüntüleri
 
-![GlassAI Desktop kabuğu Xvfb altında çalıştırılıyor](docs/screenshots/gtk-shell-xvfb.png)
-
-*Gerçek GTK4 renderi, `scripts/gtk-smoke.sh` tarafından (Xvfb + cairo yazılım renderlemesi)
-ile yakalanıyor: dosya tarayıcısı, dock ve sistem bileşeni.*
-
-![Sistem ajanı paneli](docs/screenshots/gtk-agent-xvfb.png)
-
-*Yönetişim altındaki sistem ajanı: politika rozeti, hedef alanı, dry-run anahtarı ve adım
-günlüğü.*
+| | |
+| --- | --- |
+| ![AI Asistan](docs/screenshots/ai-assistant.png) | ![Modeller](docs/screenshots/ai-models.png) |
+| *AI Asistan: robot avatar, hazır sorular, motor, entegrasyon ve görev kartları* | *Modeller: önerilen GGUF modeller, Ollama / llama.cpp, Hugging Face araması* |
+| ![HUD avatar ile sohbet](docs/screenshots/ai-chat-hud.png) | ![Dosyalar](docs/screenshots/files.png) |
+| *Yerel modelden (qwen3.5:4b) akan yanıt, HUD avatar* | *Dosyalar: gerçek klasör sayılarıyla hızlı erişim, favoriler, son kullanılanlar* |
+| ![Sistem ajanı](docs/screenshots/agent.png) | ![Ayarlar](docs/screenshots/settings.png) |
+| *Sistem ajanı: hedef, yerleşik planlayıcı veya OpenCode, deneme modu, onaylar* | *Ayarlar: görünen ad, tema, avatar, ajan politikası* |
 
 ---
 
 ## Mimari
 
-Ajan, dört açık katman olarak inşa edilmiştir. Her katman tek başına kullanılabilir.
-
 ```
-┌──────────────────────────────────────────────────────────────────┐
-│  Agent runtime        OpenCode (optional, for coding sessions)   │
-│  glassai/agent/runtime.py                                        │
-├──────────────────────────────────────────────────────────────────┤
-│  Agent orchestrator    plan → act → observe (LangGraph-compatible)│
-│  glassai/agent/orchestrator.py + graph.py                        │
-├──────────────────────────────────────────────────────────────────┤
-│  Governance engine     policy · approval · audit (MCP server)    │
-│  glassai/agent/policy.py · governance.py · mcp_server.py         │
-├──────────────────────────────────────────────────────────────────┤
-│  System agent          the Linux toolset                         │
-│  glassai/agent/tools.py                                          │
-└──────────────────────────────────────────────────────────────────┘
-                  model: Magnitude · Ollama · API · Claude · Codex
+giriş ekranı (GDM / LightDM / SDDM)  →  "GlassAI" X11 oturumu
+└─ glassai-session
+   ├─ openbox        pencere yöneticisi: diğer uygulamaların çerçeveleri, panel boşlukları, kısayollar
+   ├─ picom          compositor: yarı saydam pencerelerin arkasında blur, yuvarlak köşe, gölge
+   └─ glassai-desktop --session   (Electron)
+      ├─ masaüstü katmanı   duvar kâğıdı, kısayollar, sağ tık menüsü
+      ├─ panel (dock)       başlat, AI küresi, uygulamalar, açık pencereler, sistem alanı
+      ├─ üst çubuk          arama
+      ├─ açılır pencere     başlat menüsü, arama, hızlı ayarlar, bağlam menüleri
+      ├─ uygulamalar        AI Asistan · Dosyalar · Sistem Ajanı · Notlar · Ayarlar
+      ├─ AI motoru          OpenAI uyumlu akış + MCP araçları / Claude Code / Codex CLI
+      ├─ model yöneticisi   Hugging Face arama ve indirme, Ollama, llama.cpp sunucusu
+      └─ ajan köprüsü →     python3 -m glassai.agent.bridge (politika · onay · denetim · araçlar)
 ```
-
-| Katman | Ne yapar | Nerede |
-| --- | --- | --- |
-| **Ajan çalışma zamanı** | Daha büyük kodlama görevlerini `opencode run`'a devreder. İsteğe bağlıdır ve varsayılan olarak kapalıdır. | `runtime.py` |
-| **Ajan orkestratörü** | Bir durum grafiği: planlayıcı tek bir araç çağrısı seçer, grafik onu yürütür, gözlem planlayıcıya geri döner. Kuruluysa gerçek `langgraph` paketini, aksi halde aynı API'ye sahip bağımlılıksız bir çalıştırıcıyı kullanır. | `orchestrator.py`, `graph.py` |
-| **Yönetişim motoru** | Her çağrı risk derecesine göre sınıflandırılır, yol korumalı alanıyla karşılaştırılır, onaylanır (otomatik / terminal / GUI iletişim kutusu / reddedilir), yürütülür ve denetim kaydına yazılır. Aynı zamanda bir **MCP sunucudur**, böylece harici istemciler de aynı garantileri alır. | `policy.py`, `approval.py`, `governance.py`, `mcp_server.py` |
-| **Sistem ajanı** | Yaklaşık 30 Linux aracı: shell, dosyalar, süreçler, systemd, journal, dmesg, donanım, ağ, ekran görüntüleri, OCR, pano, klavye, fare, pencereler. | `tools.py` |
 
 ---
 
 ## Özellikler
 
-### Kabuk
+### Masaüstü ortamı
+* Prototipteki duvar kâğıdı (küreler + dalgalar), masaüstü kısayolları, sağ tık menüsü
+* Dock paneli: başlat düğmesi, AI küresi, sabitlenmiş GlassAI uygulamaları ve
+  **diğer tüm uygulamaların pencereleri**. Pencereler uygulamaya göre gruplanır,
+  simgeleriyle gösterilir; küçültülebilir, geri getirilebilir, kapatılabilir.
+  Ayrıca Wi-Fi, ses, klavye düzeni (TR/EN), pil ve saat.
+* Başlat menüsü: arama, GlassAI uygulamaları, simgeleriyle **kurulu tüm uygulamalar**,
+  kullanıcı kartı, kilitle / uyku / oturumu kapat / yeniden başlat / kapat
+* Üst arama çubuğu: uygulamalar, dosyalar, "AI'ya sor"
+* Koyu ve açık cam tema
+* Kısayollar: <kbd>Super</kbd> başlat menüsü · <kbd>Super</kbd>+<kbd>A</kbd> AI ·
+  <kbd>Super</kbd>+<kbd>E</kbd> dosyalar · <kbd>Super</kbd>+<kbd>S</kbd> ajan ·
+  <kbd>Super</kbd>+<kbd>←/→/↑</kbd> yarım ekran / ekranı kapla · <kbd>Alt</kbd>+<kbd>Tab</kbd> ·
+  <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> terminal · <kbd>Print</kbd> ekran görüntüsü
 
-| Özellik | Açıklama |
-| --- | --- |
-| **Üst arama çubuğu** | Ortalanmış yüzen alan. <kbd>Enter</kbd> sorguyu asistana gönderir; **AI** ve **Ajan** düğmeleri panelleri doğrudan açar. |
-| **Serbest yüzen pencereler** | Her uygulama gerçek bir kabuk içi pencerede açılır: başlık çubuğunu sürükleyin, sekiz tutamaçla boyutlandırın, büyütmek için başlığa çift tıklayın, öne almak için tıklayın. Geometri uygulama başına hatırlanır. |
-| **Sabitlemeli dock** | Açmak/küçültmek için tıklayın; açma/küçültme, sabitleme/sabitlemeyi kaldırma ve kapatma için sağ tıklayın. Sabitlenen uygulamalar yeniden başlatmalardan sonra korunur. |
-| **Masaüstü kısayolları** | Dosyalar, yapay zekâ asistanı, sistem ajanı, tarayıcı, notlar ve ayarlar. |
-| **Sistem bileşeni** | `/sys/class/power_supply` üzerinden pil, `nmcli` ile Wi-Fi SSID'si, TR/EN klavye geçişi ve yerelleştirilmiş bir saat. |
-| **Koyu / açık tema** | Her iki yönde de glassmorphism, ayarlara kaydedilir. |
-| **Gerçek dosya tarayıcısı** | Dizinlerde gezinin ve dosyaları masaüstünün varsayılan uygulamasıyla (`Gio.AppInfo`) açın. |
-| **Notlar** | `~/.config/glassai-desktop/notes.txt` konumunda otomatik kaydeden not defteri. |
-| **Tarayıcı** | `gir1.2-webkit2-4.1` (veya 6.0) kuruluysa WebKitGTK görünümü; aksi halde bağlantılar sistem tarayıcısında açan açık bir yedek çözüm. |
+### AI Asistan
+* Prototipteki üç sütunlu düzen: menü; karşılama, avatar ve sohbet; bilgi kartları
+* **Avatar: Robot veya HUD.** Sol menünün altından seçilir. "Otomatik mod" yoktur.
+* Akan yanıt, Markdown, durdurma düğmesi, katlanmış "düşünme adımları", yanıt süresi
+* **Motorlar:** yerel model (Ollama / llama.cpp / LM Studio), Magnitude, OpenAI uyumlu
+  her API, Claude Code CLI, Codex CLI. Hepsi **asistanın içinden** (*Ayarlar*)
+  yapılandırılır ve test edilir.
+* **Düşünme modu** anahtarı: Qwen 3.5 ve Gemma 4 gibi modeller düşünme kapalıyken
+  (varsayılan) çok daha hızlı yanıt verir.
+* **Modeller sayfası:** Hugging Face'ten **istediğiniz GGUF modelini** veya
+  **önerilen modellerden** birini indirin: Qwen 3.5 0.8B–9B, Llama 3.2 3B, Phi-4 mini,
+  Gemma 4, Türkçe Llama/Gemma. İndirme Ollama ile (`hf.co/<repo>:Q4_K_M`) ya da
+  llama.cpp için GGUF dosyası olarak yapılır; kalınan yerden devam eder. İlerleme
+  çubuğu ve iptal düğmesi vardır; tek tıkla **Kullan**.
+* Entegrasyonlar: MCP sunucuları (GlassAI denetim, Claude Code, Codex, kendi sunucunuz)
+* İlerleme halkalı görevler, notlar
 
-### Yapay zekâ motorları
-
-| Motor | Varsayılan uç nokta / komut | Notlar |
-| --- | --- | --- |
-| **Magnitude** (varsayılan) | `http://127.0.0.1:10100/inference/v1` | Magnitude masaüstü uygulamasının sunduğu yerel çıkarım sunucusu (`/chat/completions`, `/models`). OpenAI uyumlu. |
-| **Yerel OpenAI uyumlu** | `http://127.0.0.1:11434/v1` (Ollama) | LM Studio (`:1234/v1`), llama.cpp sunucusu (`:8080/v1`) ve benzerleri de çalışır. |
-| **Uzak API** | `https://api.openai.com/v1` | Bir API anahtarıyla birlikte herhangi bir OpenAI uyumlu sağlayıcı. |
-| **Claude Code** | `claude -p --output-format json` | Oturum açmış olduğunuz Claude Code CLI'sini kullanır. |
-| **OpenAI Codex** | `codex exec --skip-git-repo-check` | Oturum açmış olduğunuz Codex CLI'sini kullanır. |
-
-Üç HTTP motoru **MCP araç sunucularını** çağırabilir. Hazır ayarlar:
-
-| Hazır ayar | Komut | Amaç |
-| --- | --- | --- |
-| Claude Code | `claude mcp serve` | Claude Code'un kendi araçları, MCP üzerinden |
-| Codex | `codex mcp-server` | Codex'in MCP sunucusu (kullanıcı tarafından eklenir; varsayılan olarak etkin değildir) |
-| **GlassAI yönetişimi** | `glassai-agent mcp` | İşletim sistemi arac seti, ilke, onaylar ve denetim — varsayılan olarak etkin |
-
-### İşletim sistemi düzeyinde ajan
-
-| Yetenek | Araçlar |
-| --- | --- |
-| **Kabuk ve kodlama** | `run_command`, `search_text`, `find_files`, `read_file`, `write_file`, `copy_path`, `move_path`, `delete_path` |
-| **Terminal ve süreçler** | `list_processes`, `systemd_status`, `service_control`, `journal_errors`, `kernel_errors` |
-| **Donanım ve çekirdek** | `hardware_info`, `kernel_errors`, `disk_usage`, `package_info` |
-| **Masaüstü denetimi** | `type_text`, `key_press`, `mouse_move`, `mouse_click`, `focus_window`, `open_path`, `list_windows`, `notify` |
-| **Ekranı anlama** | `screenshot`, `ocr_image` (Tesseract), `screen_state` (pencereler + ekran görüntüsü + OCR metni) |
-| **Ağ** | `network_status`, `ping_host` |
-| **Ajan içgözlemi** | `audit_tail` |
-
----
-
-## Güvenlik modeli
-
-Ajan bilinçli olarak güçlüdür; bu nedenle güvenlik kuralları açıktır ve istemde değil koda
-uygulanır.
-
-1. **Risk sınıfları** — her araç `read`, `write`, `execute`, `system` veya `destructive`
-   olarak sınıflandırılır. Kabuk komutları yeniden taranır: `sudo`, `shutdown`, `mkfs`,
-   `dd of=/dev/…`, `curl | sh`, root `rm -rf` ve fork bomb'ları hemen yükseltilir.
-2. **Yol korumalı alanı** — yazma, taşıma ve silme işlemleri varsayılan olarak `~`, `/tmp`
-   ve `/var/tmp` ile sınırlıdır (*Ayarlar → Sistem ajanı* bölümünde yapılandırılabilir).
-   Hassas dosyalar (`/etc/shadow`, SSH özel anahtarları, GPG anahtarları, API anahtarı
-   ayarları) hiçbir zaman okunamaz.
-3. **Onaylar** — üç mod: `auto` (okumalar ve korumalı alandaki yazmalar çalışır, sistem
-   eylemleri sorar), `ask` (yalnızca okumalar çalışır, diğer her şey sorar), `strict` (her şey
-   sorar). Masaüstünde soru bir kalıcı iletişim kutusudur; CLI'de terminal istemidir; MCP
-   sunucusu `GLASSAI_AGENT_APPROVER=tty` ile başlatıldığında `/dev/tty` üzerinden sorar,
-   aksi halde gözetimsiz çağrılar reddedilir.
-4. **Kuru çalıştırma** — *dry-run*, ajanın sisteme dokunmadan *yapacağını* yanıtlar.
-5. **Denetim** — `~/.local/state/glassai/audit.jsonl` konumunda yalnızca ekleme yapılabilen
-   JSONL (mod `0600`); gizli görünen argüman alanları maskelenir.
-
-API anahtarı içerebilecek ayarlar `~/.config/glassai-desktop/settings.json` dosyasında `0600`
-moduyla saklanır. Anahtar düz metindir ve yalnızca dosya izinleriyle korunur.
-
----
-
-## Gereksinimler
-
-* Python 3.10+
-* GObject-Introspection bağlantılarıyla GTK 4 ve Libadwaita
-
-### Ubuntu / Debian
-
-```bash
-sudo apt update
-sudo apt install -y python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1
-# optional, strongly recommended:
-sudo apt install -y cage webkit2gtk-4.1 \
-  xdotool wmctrl grim scrot tesseract-ocr tesseract-ocr-tur wl-clipboard libnotify-bin
-```
-
-### Fedora
-
-```bash
-sudo dnf install python3-gobject gtk4 libadwaita
-sudo dnf install cage webkitgtk6.0 xdotool wmctrl grim scrot tesseract tesseract-langpack-tur wl-clipboard libnotify
-```
-
-### Arch Linux
-
-```bash
-sudo pacman -S python-gobject gtk4 libadwaita
-sudo pacman -S cage webkitgtk-6.0 xdotool wmctrl grim scrot tesseract tesseract-data-tur wl-clipboard libnotify
-```
-
-`scripts/install-deps.sh` bunu apt, dnf, pacman ve zypper için otomatik olarak yapar.
-
-**Wayland notu:** X11 giriş araçları Wayland altında çalışmaz. `ydotool` kurun
-(ve `ydotoold`'u etkinleştirin); ekran görüntüleri için `grim` veya `gnome-screenshot` gerekir.
-
----
-
-## Hızlı başlangıç
-
-```bash
-git clone https://github.com/smyrna-pergamum/glassai-linux-desktop.git
-cd glassai-linux-desktop
-./glassai_desktop.py
-```
-
-Kabuk normal bir pencere olarak açılır, böylece mevcut oturumunuzun içinde deneyebilirsiniz.
-`GLASSAI_START_APP=agent ./glassai_desktop.py` ile başlangıçta belirli bir paneeli açabilirsiniz
-(`files`, `ai`, `agent`, `browser`, `notes`, `settings`).
-
-### Bir yapay zekâ motoru yapılandırma
-
-**Ayarlar → Yapay zekâ motoru** bölümünü açın, motoru seçin ve **Bağlantıyı test et**
-düğmesine basın.
-
-* **Magnitude** — Magnitude masaüstü uygulamasını başlatın, varsayılan temel URL'yi koruyun.
-* **Ollama** — `ollama serve` çalıştırın, ardından `http://127.0.0.1:11434/v1`.
-* **API** — temel URL ve anahtar; model seçmek için **Modeller** düğmesine basın.
-* **Claude Code / Codex** — CLI'nin kurulu ve oturum açmış olduğundan emin olun.
-
-### Sistem ajanını kullanma
-
-**Sistem Ajanı**'nı (beyin simgesi) açın, bir hedef yazın ve **Çalıştır** düğmesine basın:
-
-* "Diski ne dolduruyor?"
-* "/tmp içindeki 7 günden eski dosyaları listele"
-* "SSH servisi neden başlamıyor? Günlükleri oku."
-* "Ekranda ne yazıyor? OCR ile özetle."
-* "Bu dizindeki testleri çalıştır ve hataları özetle."
-
-Riskli her adım önce onay ister. **Denetim kaydı** nelerin çalıştığını gösterir.
-
----
-
-## Komut satırı
-
-```bash
-glassai-agent tools                     # list the toolset and risk levels
-glassai-agent doctor                    # check session, drivers, engines, policy
-glassai-agent call disk_usage           # run one governed tool
-glassai-agent call run_command --arg command="df -h" --allow
-glassai-agent run "Servis hatalarını incele"          # interactive approvals
-glassai-agent run "Diski temizle" --dry-run           # show, do not touch
-glassai-agent run "Refactor src/app.py" --runtime     # delegate to OpenCode
-glassai-agent audit -n 30               # audit trail
-glassai-agent mcp                       # governance MCP server on stdio
-```
-
-Çıkış kodları: `0` başarı, `1` hata veya reddedildi, `2` kullanım hatası.
-
-### Yönetişim sunucusunu bir MCP istemcisine bağlama
-
-```bash
-# Claude Code
-claude mcp add glassai-governance -- glassai-agent mcp
-
-# Codex (if your CLI version supports mcp add)
-codex mcp add glassai-governance -- glassai-agent mcp
-```
-
-Veya bir JSON yapılandırmasında:
-
-```json
-{
-  "mcpServers": {
-    "glassai-governance": {
-      "command": "glassai-agent",
-      "args": ["mcp"],
-      "env": { "GLASSAI_AGENT_APPROVER": "tty" }
-    }
-  }
-}
-```
-
-MCP sunucusu için ortam değişkenleri:
-
-| Değişken | Değerler | Anlamı |
-| --- | --- | --- |
-| `GLASSAI_AGENT_APPROVER` | `deny` (varsayılan), `tty`, `allow` | Riskli çağrıların nasıl onaylanacağı |
-| `GLASSAI_AGENT_MODE` | `auto`, `ask`, `strict` | İlke modunu geçersiz kılar |
-| `GLASSAI_CONFIG_DIR` | yol | Ayarlar dizini |
-| `GLASSAI_STATE_DIR` | yol | Denetim günlüğü ve ekran görüntüleri |
-
-> OpenCode çalışma zamanı, kendi izinlerine sahip harici bir ajan olarak çalışır. Dahili araç
-> çağrıları GlassAI'nin yönetişim katmanı tarafından **yakalanmaz**. Her eylemin yönetişim
-> altında olması gerektiğinde onu devre dışı tutun.
+### Sistem ajanı
+Python ile yazılmış, denetimli bir ajandır:
+* Politika: risk sınıfları ve klasör sınırı
+* Onay penceresi: bir kez / bu oturumda / reddet
+* Deneme modu ve yalnızca eklenen denetim kaydı
+* 30'dan fazla araç: kabuk, dosyalar, süreçler, systemd, günlükler, donanım, paketler,
+  klavye/fare, ekran görüntüsü + OCR, ağ
+* `glassai-agent` CLI ve MCP sunucusu olarak da kullanılabilir
 
 ---
 
 ## Kurulum
 
+### Ubuntu / Debian (.deb, masaüstü oturumu için önerilir)
+
 ```bash
-sudo ./install.sh          # system-wide: /usr/local + /usr/share
-./install.sh --user        # current user: ~/.local + ~/.config
-sudo ./install.sh --deps   # also install distro packages
+sudo apt install ./GlassAI-Desktop-0.4.0-amd64.deb
 ```
 
-Kurulum betiği:
+Paket `openbox`, `picom`, `wmctrl`, `xdotool` ve `x11-utils` bağımlılıklarını da
+kurar. **GlassAI** giriş oturumunu ve `glassai-desktop`, `glassai-session`,
+`glassai-agent` komutlarını ekler.
 
-1. `glassai/` paketini ve giriş noktasını
-   `/usr/local/lib/glassai-desktop/` konumuna kopyalar,
-2. `glassai-desktop` (GUI) ve `glassai-agent` (CLI/MCP) başlatıcılarını kurar,
-3. `glassai-session` oturum sarmalayıcısını kurar,
-4. bir uygulama başlatıcısı, bir X11 oturumu ve bir Wayland oturumu girdisi ekler,
-5. bir otomatik başlatma girdisi ekler.
+**Oturumu kapatın → adınıza tıklayın → sağ alttaki dişli simgesi → "GlassAI" → giriş yapın.**
 
-`sudo ./uninstall.sh` (veya `--user`) ile kaldırın. Ayarlar ve denetim günlükleri korunur.
+> GlassAI bir X11 oturumudur. Ubuntu 24.04'ün GDM'i X11 oturumlarını hâlâ sunar.
+> Giriş yöneticisi yalnızca Wayland destekleyen dağıtımlarda LightDM veya SDDM kullanın.
 
----
+### AppImage (kurmadan, mevcut masaüstünüzde deneyin)
 
-## Oturum açma
+```bash
+chmod +x GlassAI-Desktop-0.4.0-x86_64.AppImage
+./GlassAI-Desktop-0.4.0-x86_64.AppImage          # uygulama modu: normal pencereler olarak açılır
+```
 
-Oturumu kapatın ve GDM, LightDM veya SDDM'de **GlassAI Desktop**'ı seçin.
+### Yerel model
 
-* **X11:** doğrudan çalışır — X sunucusu artı bu kabuk eksiksiz bir oturumdur.
-* **Wayland:** bir Wayland oturumu bir bileşenleyici gerektirir. `glassai-session` sarmalayıcısı
-  bunu algılar ve kabuğu `cage` (bir kiosk bileşenleyicisi) içinde başlatır; mevcutsa
-  `sway`'e geri döner:
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+```
 
-  ```bash
-  sudo apt install cage     # Debian/Ubuntu
-  sudo dnf install cage     # Fedora
-  sudo pacman -S cage       # Arch
-  ```
-
-  `cage` veya `sway` yoksa Wayland oturumu bir açıklamayla sonlanır. `glassai-desktop`'u
-  mevcut GNOME/KDE/Wayland oturumunuzun içinde her zaman normal bir pencere veya otomatik
-  başlatılan uygulama olarak çalıştırabilirsiniz.
-
-> Çıplak bir oturumda pencere yöneticisi yoktur, bu nedenle sistem tepsisi veya Alt-Tab yoktur.
-> İkinci bir TTY'yi (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd>) açın.
-> Alışana kadar açık tutun.
+Sonra **AI Asistan → Modeller** sayfasını açın. Önerilen bir modelde önce **İndir**,
+sonra **Kullan** düğmesine tıklayın. 8 GB RAM'de *Qwen3.5 2B* veya *4B* ile başlayın.
 
 ---
 
-## Denetimler
+## VirtualBox'ta deneme (Windows)
 
-| Eylem | Sonuç |
+`scripts/vm/` tek komutla bir Ubuntu 24.04 test makinesi kurar ve paketi yükler:
+
+```powershell
+# 1. Ubuntu 24.04 masaüstü ISO: https://releases.ubuntu.com/24.04/
+.\scripts\vm\create-vm.ps1 -Iso "$HOME\Downloads\ubuntu-24.04.5.1-desktop-amd64.iso"
+#    gözetimsiz kurulum, Guest Additions, 6 GB RAM, 4 CPU, 3D hızlandırma, paylaşılan klasör
+#    giriş bilgileri: %USERPROFILE%\VirtualBox VMs\GlassAI-Test\test-login.txt
+
+# 2. Ubuntu açılıp giriş ekranı geldikten sonra:
+.\scripts\vm\install-glassai.ps1               # release\*.deb dosyasını kopyalar ve kurar
+.\scripts\vm\install-glassai.ps1 -WithOllama   # … Ollama ile birlikte
+```
+
+VM'de giriş ekranındaki dişli simgesinden **GlassAI**'yi seçin. picom'un bulanıklığı
+için 3D hızlandırma gerekir (*Ayarlar → Ekran → 3D hızlandırmayı etkinleştir*; betik
+bunu açar). 3D yoksa oturum `xrender` moduna geçer: saydamlık kalır ama bulanıklık
+olmaz. Grafikler takılırsa `~/.profile` dosyasına `export GLASSAI_SOFTWARE=1` ekleyin.
+
+---
+
+## Kaynaktan derleme
+
+```bash
+git clone https://github.com/smyrna-pergamum/glassai-linux-desktop.git
+cd glassai-linux-desktop
+npm install          # Electron, Tailwind, Lucide, Inter (ui/vendor'a kopyalanır)
+npm start            # CSS'i derle, uygulama modunda çalıştır
+npm test             # Node birim testleri
+python3 -m pytest    # Python ajan testleri
+npm run dist         # release/GlassAI-Desktop-*.AppImage ve *.deb (Linux'ta)
+```
+
+| Değişken | Anlamı |
 | --- | --- |
-| Pencere başlık çubuğunu sürükleyin | Pencereyi kabuk içinde taşır |
-| Boyutlandırma tutamaçları (kenarlar/köşeler) | 8 yönden boyutlandırma; en az 360×240 |
-| Başlık çubuğuna çift tıklayın | Büyüt / geri yükle |
-| `—` / `▢` / `✕` | Küçült / büyüt / kapat |
-| Dock simgesine sol tıklayın | Açar veya açıksa küçültür |
-| Dock simgesine sağ tıklayın | Aç/küçült · sabitle/sabitlemeyi kaldır · kapat |
-| Üst arama çubuğunda <kbd>Enter</kbd> | Sorguyu asistana gönderir |
-| Dil düğmesi (sağ alt) | TR ↔ EN geçişi (`setxkbmap` veya Wayland'de GNOME giriş kaynakları) |
+| `GLASSAI_SESSION=1` / `--session` | Masaüstü ortamı olarak çalıştır |
+| `GLASSAI_START_APP=ai\|files\|agent\|notes\|settings` | Açılışta bir uygulama aç |
+| `GLASSAI_SOFTWARE=1` | GPU hızlandırmayı kapat (3D'siz sanal makineler) |
+| `GLASSAI_NO_PICOM=1`, `GLASSAI_PICOM_BACKEND=xrender` | Oturum compositor ayarı |
+| `GLASSAI_CONFIG_DIR` | Ayar klasörü (varsayılan `~/.config/glassai-desktop`) |
+| `GLASSAI_SNAPSHOT=<klasör>` | Test: her pencerenin PNG'sini ve konsol hatalarını kaydet, çık |
+
+Oturum günlüğü: `~/.local/state/glassai/session.log`.
 
 ---
 
-## Proje yapısı
+## Güvenlik modeli
 
-```
-glassai-linux-desktop/
-├── glassai_desktop.py            # thin entry point
-├── glassai/
-│   ├── app.py                    # application window, canvas, dock, system widget
-│   ├── windows.py                # draggable/resizable in-shell windows
-│   ├── panels.py                 # AI, agent, files, notes, browser, settings panels
-│   ├── theme.py                  # glassmorphism stylesheet
-│   ├── config.py                 # settings, engine ids, agent defaults
-│   ├── ai.py                     # providers, MCP tool loop, worker thread
-│   ├── mcp.py                    # MCP stdio client
-│   ├── system.py                 # battery, Wi-Fi, keyboard, clock
-│   └── agent/
-│       ├── policy.py             # risk classes, sandbox, command scanner
-│       ├── governance.py         # policy + approval + audit around every call
-│       ├── approval.py           # auto / terminal / GUI approvers
-│       ├── audit.py              # append-only JSONL audit
-│       ├── tools.py              # the Linux toolset
-│       ├── graph.py              # LangGraph-compatible state graph
-│       ├── orchestrator.py       # plan → act → observe
-│       ├── runtime.py            # OpenCode runtime
-│       ├── mcp_server.py         # governance over MCP stdio
-│       └── __main__.py           # `glassai-agent` CLI
-├── scripts/
-│   ├── glassai-session           # X11/Wayland session wrapper
-│   ├── install-deps.sh           # distro packages
-│   └── gtk-smoke.sh              # Xvfb headless screenshot/smoke test
-├── data/                         # .desktop files
-├── tests/                        # pytest suite (no GTK required)
-├── web-prototype/                # original HTML/Tailwind design
-└── docs/screenshots/             # design previews + GTK Xvfb captures
-```
+1. **Risk sınıfları:** her araç `read`, `write`, `execute`, `system` veya
+   `destructive` sınıfındadır. Kabuk komutları ayrıca taranır: `sudo`, `mkfs`,
+   `dd of=/dev/…`, `curl | sh` ve kökte `rm -rf` riski yükseltir.
+2. **Klasör sınırı:** yazma yalnızca `~`, `/tmp` ve `/var/tmp` içinde yapılabilir
+   (değiştirilebilir). Gizli dosyalar (`/etc/shadow`, SSH/GPG anahtarları, ayar
+   dosyası) hiçbir zaman okunmaz.
+3. **Onay:** *Onay iste* modunda okuma serbesttir, gerisi onay ister. *Katı* modda her
+   çağrı onay ister.
+4. **Deneme modu** ve **yalnızca eklenen denetim kaydı**
+   (`~/.local/state/glassai/audit.jsonl`, izin `0600`).
 
-### Yapılandırma ve durum
-
-| Yol | Amaç |
-| --- | --- |
-| `~/.config/glassai-desktop/settings.json` | tema, dil, sabitlenen uygulamalar, pencere geometrisi, yapay zekâ motorları, MCP sunucuları, ajan ilkesi (mod `0600`) |
-| `~/.config/glassai-desktop/notes.txt` | notlar paneli |
-| `~/.local/state/glassai/audit.jsonl` | yalnızca ekleme yapılabilen denetim izi (mod `0600`) |
-| `~/.local/state/glassai/screenshots/` | ajan tarafından alınan ekran görüntüleri |
+API anahtarları ve isteğe bağlı Hugging Face token'ı dahil tüm ayarlar
+`~/.config/glassai-desktop/settings.json` dosyasında `0600` izniyle tutulur.
 
 ---
 
-## Testler
+## Yol haritası
 
-Test paketi GUI dışı mantığı kapsar: ayarların birleştirilmesi ve kaydedilmesi, MCP çerçeveleme,
-sağlayıcı çıktısının ayrıştırılması, ilke kararları, yönetişim, orkestratör grafiği, MCP sunucusu
-ve araç işleyicileri (sahte bir süreç çalıştırıcısıyla).
-
-```bash
-python3 -m pytest -q
-python3 -m compileall glassai glassai_desktop.py
-```
-
-### GTK smoke test
-
-`scripts/gtk-smoke.sh` shell'i Xvfb altında bir atık `HOME`, ayar ve durum diziniyle başlatır, birkaç
-saniye bekler ve ekran görüntüsü yakalar. Traceback veya GTK/Adw kritikleri durumunda hata verir.
-
-```bash
-sudo apt install -y xvfb xauth imagemagick   # Debian/Ubuntu
-./scripts/gtk-smoke.sh /tmp/glassai-shell.png
-```
-
-`KEEP_LOG=1 ./scripts/gtk-smoke.sh …` ile uygulama günlüğünü saklayın; bunun yerine
-`GLASSAI_START_APP=agent ./scripts/gtk-smoke.sh …` ile belirli bir panel açabilirsiniz.
-
----
-
-## Sınırlamalar
-
-* **GUI doğrulaması:** GTK uygulaması Docker/CI ortamında Xvfb altında başı çekmeden çalışır
-  (`scripts/gtk-smoke.sh`) ve bayt derlenir, bu yüzden Linux'ta başlangıçta çökmeye karşı
-  korunur. Gerçek donanım testleri hâlâ CI dışında yapılır.
-* **Wayland masaüstü denetimi:** GNOME Wayland genel bir pencere listesi veya global giriş
-  API'si sunmaz. `ydotool` + `grim` (veya `swaymsg` ile Sway) kullanın.
-* **Ekranı anlama** ekran görüntüsü + Tesseract OCR'dır. Görüntü yeteneği olan bir model
-  kaydedilen ekran görüntüsü yoluna yönlendirilebilir, ancak paketler halinde gelen hiçbir
-  model bunu henüz otomatik olarak yapmaz.
-* **OpenCode çalışma zamanı** isteğe bağlıdır ve yönetişim korumalı alanının dışındadır.
-* **Magnitude** çalışıyor ve yerel API'sini sunuyor olmalıdır; GlassAI onu paketlemez.
-* **Çeviriler:** README İngilizce, Almanca ve Türkçe olarak sürdürülür; uygulama arayüzü
-  metinleri Türkçedir.
-
----
-
-## Web prototipi
-
-`web-prototype/` hâlâ bu kabuğun başladığı özgün HTML/Tailwind tasarımını içerir. Aşağıdaki
-görseler o prototipin render'larıdır, GTK uygulamasının ekran görüntüleri değildir.
-
-* `web-prototype/index.html` — dosyalar penceresi, kısayollar, dock, sistem bileşeni
-* `web-prototype/index-v2.html` — yapay zekâ asistanı paneliyle aynı kabuk
-
-![Dosyalar penceresi tasarım önizlemesi](docs/screenshots/preview-files-glass.jpg)
-
-![Yapay zekâ asistanı tasarım önizlemesi](docs/screenshots/preview-ai-assistant.jpg)
-
----
-
-## Katkıda bulunma
-
-Hata bildirimleri ve pull request'ler memnuniyetle karşılanır. Yalnızca GTK4/Libadwaita bağımlılık
-setini koruyun, `pytest` çalıştırın ve en az bir kez `GLASSAI_SESSION=1 ./glassai_desktop.py`
-ile test edin.
+* Wayland oturumu (Openbox + picom yerine blur destekli bir wlroots compositor'ı)
+* Kendi dağıtım: `.deb` paketi ve oturum, `live-build` / Cubic imajına eklenmeye hazır
 
 ## Lisans
 
-[MIT](LICENSE)
+MIT, bkz. [LICENSE](LICENSE).

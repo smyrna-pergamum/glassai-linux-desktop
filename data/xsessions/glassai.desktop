@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=XSession
+Name=GlassAI
+Name[tr]=GlassAI
+Name[de]=GlassAI
+Comment=Glassmorphism desktop environment with a local AI assistant
+Comment[tr]=Yerel yapay zekâ asistanlı cam efektli masaüstü ortamı
+Comment[de]=Glassmorphism-Desktopumgebung mit lokalem KI-Assistenten
+Exec=/usr/bin/glassai-session
+TryExec=/usr/bin/glassai-session
+Icon=glassai-desktop
+DesktopNames=GlassAI
+X-GDM-SessionRegisters=false

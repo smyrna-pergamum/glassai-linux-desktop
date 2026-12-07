@@ -1,0 +1,118 @@
+{
+  "name": "glassai-desktop",
+  "productName": "GlassAI Desktop",
+  "version": "0.4.0",
+  "description": "Glassmorphism desktop shell for Linux with a local AI assistant and a governed OS agent",
+  "homepage": "https://github.com/smyrna-pergamum/glassai-linux-desktop",
+  "license": "MIT",
+  "author": {
+    "name": "smyrna-pergamum",
+    "email": "noreply@users.noreply.github.com"
+  },
+  "main": "electron/main.js",
+  "scripts": {
+    "postinstall": "node scripts/vendor.js",
+    "build:css": "tailwindcss -c tailwind.config.js -i ui/css/tailwind.input.css -o ui/vendor/tailwind.css --minify",
+    "start": "npm run build:css && electron .",
+    "dev": "electron .",
+    "test": "node --test electron/test/*.test.js",
+    "dist": "npm run build:css && electron-builder --linux AppImage deb",
+    "dist:dir": "npm run build:css && electron-builder --linux dir"
+  },
+  "build": {
+    "appId": "org.glassai.DesktopShell",
+    "productName": "GlassAI Desktop",
+    "executableName": "glassai-desktop",
+    "artifactName": "GlassAI-Desktop-${version}-${arch}.${ext}",
+    "files": [
+      "electron/**/*",
+      "!electron/test/**",
+      "ui/**/*",
+      "!ui/css/tailwind.input.css",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "glassai",
+        "to": "glassai",
+        "filter": [
+          "**/*.py",
+          "!**/__pycache__/**"
+        ]
+      },
+      {
+        "from": "scripts/glassai-agent",
+        "to": "bin/glassai-agent"
+      },
+      {
+        "from": "scripts/glassai-session",
+        "to": "bin/glassai-session"
+      },
+      {
+        "from": "data",
+        "to": "data"
+      }
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "System",
+      "icon": "data/icons",
+      "synopsis": "Glassmorphism desktop shell with a local AI assistant",
+      "maintainer": "smyrna-pergamum <noreply@users.noreply.github.com>",
+      "desktop": {
+        "entry": {
+          "Name": "GlassAI Desktop",
+          "Comment": "Glassmorphism AI desktop",
+          "Categories": "System;Utility;",
+          "StartupWMClass": "glassai-desktop"
+        }
+      },
+      "syncDesktopName": true
+    },
+    "deb": {
+      "depends": [
+        "python3",
+        "openbox",
+        "picom",
+        "wmctrl",
+        "xdotool",
+        "x11-utils",
+        "x11-xserver-utils",
+        "libgtk-3-0",
+        "libnss3",
+        "libxss1",
+        "libasound2t64 | libasound2",
+        "xdg-utils"
+      ],
+      "recommends": [
+        "xterm | x-terminal-emulator",
+        "pulseaudio-utils",
+        "network-manager",
+        "dunst",
+        "policykit-1-gnome | lxpolkit",
+        "scrot",
+        "tesseract-ocr",
+        "libnotify-bin",
+        "fonts-noto-color-emoji"
+      ],
+      "afterInstall": "scripts/deb-postinst.sh",
+      "afterRemove": "scripts/deb-postrm.sh"
+    },
+    "directories": {
+      "output": "release"
+    }
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "lucide": "^1.88.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "tailwindcss": "^3.4.19"
+  },
+  "desktopName": "glassai-desktop.desktop"
+}
