@@ -18,7 +18,7 @@ Arayüz [`web-prototype/`](web-prototype/) içindeki HTML prototiplerle aynıdı
 Electron üzerinde çalıştığı için CSS `backdrop-filter` ve gerçek cam efekti çalışır.
 Pencerenin arkasındaki her şey **picom** compositor'ı ile bulanıklaştırılır.
 
-> **Durum 0.5.0.** Sekiz sistem aracı eklendi (aşağıda). **0.4.0:** Kabuk GTK4'ten Electron'a yeniden yazıldı, çünkü GTK CSS
+> **Durum 0.6.0.** Sistem Ajanı artık yerleşik Qwen3 modeliyle çalışan OpenCode (aşağıda). **0.5.0:** Sekiz sistem aracı eklendi. **0.4.0:** Kabuk GTK4'ten Electron'a yeniden yazıldı, çünkü GTK CSS
 > `backdrop-filter` desteklemiyor. Python ajanı (politika, onay, denetim, araçlar)
 > korundu ve JSON-lines köprüsüyle bağlandı. Pencere görüntüleri uygulamanın gerçek
 > ekran görüntüleridir (`GLASSAI_SNAPSHOT`).
@@ -93,13 +93,36 @@ giriş ekranı (GDM / LightDM / SDDM)  →  "GlassAI" X11 oturumu
 * İlerleme halkalı görevler, notlar
 
 ### Sistem ajanı
-Python ile yazılmış, denetimli bir ajandır:
-* Politika: risk sınıfları ve klasör sınırı
-* Onay penceresi: bir kez / bu oturumda / reddet
-* Deneme modu ve yalnızca eklenen denetim kaydı
-* 30'dan fazla araç: kabuk, dosyalar, süreçler, systemd, günlükler, donanım, paketler,
-  klavye/fare, ekran görüntüsü + OCR, ağ
-* `glassai-agent` CLI ve MCP sunucusu olarak da kullanılabilir
+* **Sistem Ajanı** penceresi, yerleşik Qwen3 modeliyle çalışan OpenCode'dur (aşağıda).
+  Tek ayarı modeldir.
+* Python ile yazılmış denetimli ajan `glassai-agent` CLI'si ve AI Asistan'a araç
+  veren MCP sunucusu olarak duruyor. Politika (risk sınıfları, klasör sınırı), onay,
+  deneme modu, yalnızca eklenen denetim kaydı ve 30'dan fazla aracı vardır: kabuk,
+  dosyalar, süreçler, systemd, günlükler, donanım, paketler, klavye/fare, ekran
+  görüntüsü + OCR, ağ.
+
+---
+
+## Sistem Ajanı ve yerleşik model
+
+**Sistem Ajanı**, GlassAI'ye gömülü [OpenCode](https://opencode.ai)'dur.
+GlassAI arka planda `opencode serve` çalıştırır ve oturumu kendi cam
+penceresinde gösterir. Tek ayarı **modeldir**; pencerenin başlık çubuğundaki
+menüden seçilir.
+
+* **Qwen3 1.7B** (Q4_K_M, 1,1 GB) GlassAI ile birlikte gelir ve paketteki
+  llama.cpp `llama-server` ile (CPU) çalışır. İnternet gerekmez. AI Asistan'ın
+  "yerel" motoru da bunu kullanır.
+* **Başka modeller:** **AI Asistan → Modeller** altından indirdiğiniz GGUF
+  dosyaları ve Ollama'ya çektiğiniz modeller aynı menüde görünür. Asistan
+  ayarlarındaki API modeli, anahtarı girilince orada listelenir.
+* Ajan dosya değiştirmeden, komut çalıştırmadan veya web sayfası okumadan önce
+  pencerede sorar: *Bir kez izin ver*, *Hep izin ver* ya da *Reddet*.
+
+Model yaklaşık 2 GB RAM ister. CPU'da 1.7B'lik bir model uzun kodlama işlerinde
+yavaştır; ciddi işler için daha büyük bir GGUF ya da API modeli seçin.
+OpenCode, `llama-server` ve model git'te değildir. `npm run dist` bunları
+`vendor/` klasörüne indirir (`scripts/fetch-vendor.js`; sürümler ve SHA-256 sabit).
 
 ---
 
@@ -133,7 +156,7 @@ servis durdurma, sürücü ayırma) **polkit** (`pkexec`) üzerinden yapılır. 
 ### Ubuntu / Debian (.deb, masaüstü oturumu için önerilir)
 
 ```bash
-sudo apt install ./GlassAI-Desktop-0.5.0-amd64.deb
+sudo apt install ./GlassAI-Desktop-0.6.0-amd64.deb
 ```
 
 Paket `openbox`, `picom`, `wmctrl`, `xdotool` ve `x11-utils` bağımlılıklarını da
@@ -148,8 +171,8 @@ kurar. **GlassAI** giriş oturumunu ve `glassai-desktop`, `glassai-session`,
 ### AppImage (kurmadan, mevcut masaüstünüzde deneyin)
 
 ```bash
-chmod +x GlassAI-Desktop-0.5.0-x86_64.AppImage
-./GlassAI-Desktop-0.5.0-x86_64.AppImage          # uygulama modu: normal pencereler olarak açılır
+chmod +x GlassAI-Desktop-0.6.0-x86_64.AppImage
+./GlassAI-Desktop-0.6.0-x86_64.AppImage          # uygulama modu: normal pencereler olarak açılır
 ```
 
 ### Yerel model
@@ -176,7 +199,7 @@ npm run dist   # ya da yayımlanmış .deb dosyasını release\ içine koyun
 
 Ya da **`scripts/vm/GlassAI-Mint-Test.cmd`** dosyasına çift tıklayın: ISO ilk seferde indirilir (SHA-256 denetlenir), gerisini betik yapar.
 
-Betik `GlassAI-Mint` adlı bir sanal makine oluşturur (4 GB RAM, 4 CPU, 3D hızlandırma,
+Betik `GlassAI-Mint` adlı bir sanal makine oluşturur (bilgisayarın RAM'inin yarısı, en çok 8 GB; işlemcilerin yarısı; Hyper-V kapalıysa 3D hızlandırma;
 `--nat-localhostreachable1 on` ile NAT). `release` klasörünü `http://10.0.2.2:8765`
 adresinden sunar ve kurulum komutlarını canlı oturuma yazar. Ardından LightDM doğrudan
 **GlassAI** oturumuyla yeniden açılır. Makine kapanınca canlı sistem silinir.
@@ -185,9 +208,13 @@ Kalıcı bir Ubuntu 24.04 makinesi için `scripts/vm/create-vm.ps1` ve
 `scripts/vm/install-glassai.ps1` hâlâ duruyor. Ubuntu kurulumu son adımda bir hata
 raporu penceresinin arkasında takılabilir; o durumda Mint yolu daha kolay.
 
-picom'un bulanıklığı için 3D hızlandırma gerekir. 3D yoksa oturum `xrender` moduna
-geçer: saydamlık kalır ama bulanıklık olmaz. Grafikler takılırsa `~/.profile`
-dosyasına `export GLASSAI_SOFTWARE=1` ekleyin.
+picom'un bulanıklığı için 3D hızlandırma gerekir. **Hyper-V açıksa (WSL, Windows
+Sandbox…)** VirtualBox Hyper-V üzerinde çalışır ve 3D'li, pencereli bir makine açılışta
+donar. Betik bunu algılayıp 3D'yi kapatır. Oturum yazılım OpenGL'i (llvmpipe) görünce
+**hafif moda** geçer: picom `xrender` ile, bulanıklık yok, cam neredeyse opak; makine
+akıcı kalır. Tam cam görünümü için Hyper-V'yi kapatıp `mint-live-test.ps1 -Accel3D on`
+çalıştırın (`-Accel3D off` hafif modu zorlar). GPU'lu gerçek donanımda GlassAI her
+zaman bulanıklıkla çalışır.
 
 ---
 
@@ -217,6 +244,10 @@ Oturum günlüğü: `~/.local/state/glassai/session.log`.
 ---
 
 ## Güvenlik modeli
+
+Bu bölüm `glassai-agent` (CLI ve AI Asistan'ın MCP araçları) için geçerlidir.
+Sistem Ajanı penceresinde (OpenCode) dosya değiştirme, komut ve web erişimi
+her seferinde sizin onayınızı bekler.
 
 1. **Risk sınıfları:** her araç `read`, `write`, `execute`, `system` veya
    `destructive` sınıfındadır. Kabuk komutları ayrıca taranır: `sudo`, `mkfs`,

@@ -17,7 +17,7 @@ Die Oberfläche entspricht den HTML-Prototypen in [`web-prototype/`](web-prototy
 Sie läuft auf Electron, daher funktionieren CSS-`backdrop-filter` und echter
 Glaseffekt. Der Compositor **picom** macht alles hinter einem Fenster unscharf.
 
-> **Stand 0.5.0.** Acht Systemwerkzeuge sind dazugekommen (siehe unten). **0.4.0:** Die Shell wurde von GTK4 auf Electron umgeschrieben, weil GTK-CSS
+> **Stand 0.6.0.** Der Systemagent ist jetzt OpenCode mit eingebautem Qwen3-Modell (siehe unten). **0.5.0:** Acht Systemwerkzeuge sind dazugekommen. **0.4.0:** Die Shell wurde von GTK4 auf Electron umgeschrieben, weil GTK-CSS
 > kein `backdrop-filter` kann. Der Python-Agent (Richtlinie, Freigaben, Audit,
 > Werkzeuge) bleibt erhalten und ist über eine JSON-Lines-Brücke angebunden.
 
@@ -74,6 +74,30 @@ Anmeldebildschirm (GDM / LightDM / SDDM)  →  X11-Sitzung „GlassAI“
 
 ---
 
+## Systemagent und eingebautes Modell
+
+Der **Systemagent** ist [OpenCode](https://opencode.ai), eingebettet in GlassAI.
+GlassAI startet `opencode serve` im Hintergrund und zeigt die Sitzung im
+eigenen Glasfenster. Einzige Einstellung ist das **Modell**, ein Menü in der
+Titelleiste des Fensters.
+
+* **Qwen3 1.7B** (Q4_K_M, 1,1 GB) wird mit GlassAI ausgeliefert und läuft auf
+  dem mitgelieferten llama.cpp-`llama-server` (CPU), ohne Internet. Auch die
+  „lokale" Engine des KI-Assistenten nutzt es.
+* **Weitere Modelle:** GGUF-Dateien aus **KI-Assistent → Modelle** und Modelle
+  in Ollama erscheinen im selben Menü, ein API-Modell aus den
+  Assistenteneinstellungen, sobald es einen Schlüssel hat.
+* Bevor der Agent eine Datei ändert, einen Befehl ausführt oder eine Webseite
+  abruft, fragt er im Fenster: *Einmal erlauben*, *Immer erlauben* oder *Ablehnen*.
+
+Das Modell braucht etwa 2 GB RAM. Auf der CPU ist ein 1.7B-Modell für lange
+Programmieraufgaben langsam; für echte Arbeit ein größeres GGUF oder ein
+API-Modell wählen. OpenCode, `llama-server` und das Modell liegen nicht in git;
+`npm run dist` lädt sie nach `vendor/` (`scripts/fetch-vendor.js`, Versionen und
+SHA-256 festgelegt).
+
+---
+
 ## Systemwerkzeuge
 
 Acht Werkzeuge desselben Autors gehören zu GlassAI. Es sind Portierungen der
@@ -102,13 +126,13 @@ im Audit-Log des Werkzeugs festgehalten. Die Quellen liegen in [`tools/`](tools/
 ## Installation
 
 ```bash
-sudo apt install ./GlassAI-Desktop-0.5.0-amd64.deb
+sudo apt install ./GlassAI-Desktop-0.6.0-amd64.deb
 ```
 
 **Abmelden → Benutzer anklicken → Zahnrad unten rechts → „GlassAI“ → anmelden.**
 
 Ohne Installation (App-Modus in der aktuellen Sitzung):
-`./GlassAI-Desktop-0.5.0-x86_64.AppImage`
+`./GlassAI-Desktop-0.6.0-x86_64.AppImage`
 
 Lokales Modell: `curl -fsSL https://ollama.com/install.sh | sh`, dann
 **KI-Assistent → Modeller → İndir → Kullan**.
@@ -128,7 +152,7 @@ npm run dist   # oder ein veröffentlichtes .deb nach release\ kopieren
 
 Oder **`scripts/vm/GlassAI-Mint-Test.cmd`** doppelklicken: Beim ersten Mal wird das ISO geladen (SHA-256 geprüft), den Rest erledigt das Skript.
 
-Das Skript legt die VM `GlassAI-Mint` an (4 GB RAM, 4 CPUs, 3D-Beschleunigung, NAT mit
+Das Skript legt die VM `GlassAI-Mint` an (halber Arbeitsspeicher des PCs, höchstens 8 GB, halbe CPU-Zahl, 3D-Beschleunigung, wenn Hyper-V aus ist, NAT mit
 `--nat-localhostreachable1 on`). Es stellt `release` unter `http://10.0.2.2:8765`
 bereit und tippt die Installationsbefehle in die Live-Sitzung. Danach startet LightDM
 direkt in die Sitzung **GlassAI**. Nach dem Ausschalten ist das Live-System weg.
@@ -137,9 +161,13 @@ Für eine dauerhafte Ubuntu-24.04-VM gibt es weiterhin `scripts/vm/create-vm.ps1
 `scripts/vm/install-glassai.ps1`. Der Ubuntu-Installer kann im letzten Schritt hinter
 einem Fehlerbericht-Dialog hängen bleiben; dann ist der Mint-Weg einfacher.
 
-Die Unschärfe von picom braucht 3D-Beschleunigung. Ohne sie wechselt die Sitzung zu
-`xrender`: weiter durchscheinend, aber ohne Unschärfe. Ruckelt die Grafik, in
-`~/.profile` die Zeile `export GLASSAI_SOFTWARE=1` ergänzen.
+Die Unschärfe von picom braucht 3D-Beschleunigung. **Ist Hyper-V aktiv (WSL, Windows
+Sandbox…)**, läuft VirtualBox auf Hyper-V, und eine VM mit 3D und Fenster hängt beim
+Start. Das Skript erkennt das und schaltet 3D ab. Die Sitzung sieht dann Software-OpenGL
+(llvmpipe) und wechselt in den **leichten Modus**: picom mit `xrender`, keine Unschärfe,
+fast deckendes Glas, die VM bleibt flüssig. Für den vollen Glaslook Hyper-V abschalten
+und `mint-live-test.ps1 -Accel3D on` starten (`-Accel3D off` erzwingt den leichten
+Modus). Auf echter Hardware mit GPU läuft GlassAI immer mit Unschärfe.
 
 ---
 

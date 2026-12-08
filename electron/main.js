@@ -20,6 +20,7 @@ const ai = require("./lib/ai");
 const models = require("./lib/models");
 const system = require("./lib/system");
 const { AgentBridge } = require("./lib/agent");
+const opencode = require("./lib/opencode");
 const tools = require("./tools");
 
 const UI = path.join(__dirname, "..", "ui");
@@ -438,8 +439,14 @@ function openTool(id, args = {}) {
     });
   }
   // keyboard focus belongs to the tool page, not the frame
+  // (only while the frame really has focus: on X11 webContents.focus() can
+  // activate the window, which would steal focus from newly opened windows)
   win.on("focus", () => {
-    if (win.toolView && !win.toolView.webContents.isDestroyed()) win.toolView.webContents.focus();
+    setTimeout(() => {
+      const view = win.toolView;
+      if (win.isDestroyed() || !view || view.webContents.isDestroyed()) return;
+      if (win.isFocused() && !view.webContents.isFocused()) view.webContents.focus();
+    }, 0);
   });
   win.on("moved", () => rememberGeometry(id, win));
   win.on("resized", () => rememberGeometry(id, win));
@@ -618,14 +625,28 @@ function registerIpc() {
   });
 
   // AI -------------------------------------------------------------------
+  // The "local" engine defaults to GlassAI's own llama-server (Qwen3 ships
+  // with the system); load the chosen GGUF before the first question.
+  const builtinReady = async (send) => {
+    const local = settings.ai.providers.local || {};
+    if (settings.ai.engine !== "local" || !String(local.base_url || "").includes(`127.0.0.1:${settings.models.llama_port}`)) return;
+    const builtin = opencode.builtinModel();
+    const wanted = local.model || "qwen3-1.7b";
+    const file =
+      models.localGguf(settings.models.dir).find((m) => opencode.modelId(m.name) === wanted)?.path ||
+      (wanted === "qwen3-1.7b" || !llama.model ? builtin : llama.model);
+    if (!file) return;
+    if (!(llama.status().running && llama.model === file)) send({ kind: "status", text: "Yerel model yükleniyor…" });
+    await llama.ensure(settings.models.llama_server, file, settings.models.llama_port);
+  };
   handle("ai:ask", (event, requestId, history) => {
     const controller = new AbortController();
     aiRequests.set(requestId, controller);
     const send = (payload) => {
       if (!event.sender.isDestroyed()) event.sender.send("ai:event", { id: requestId, ...payload });
     };
-    engine
-      .ask(history, send, controller.signal)
+    builtinReady(send)
+      .then(() => engine.ask(history, send, controller.signal))
       .then((result) => send({ kind: "done", ...result }))
       .catch((err) => send({ kind: "error", text: err.message }))
       .finally(() => aiRequests.delete(requestId));
@@ -689,6 +710,54 @@ function registerIpc() {
   const bridge = new AgentBridge((message) => broadcast("agent:message", message));
   handle("agent:send", (_e, message) => bridge.send(message));
   app.on("before-quit", () => bridge.stop());
+
+  // System Agent = embedded OpenCode; the user only picks the model --------
+  const status = (text, busy = true) => broadcast("agent:oc", { type: "glassai.status", properties: { text, busy } });
+  const oc = new opencode.OpenCodeServer({
+    dataDir: app.getPath("userData"),
+    onEvent: (ev) => broadcast("agent:oc", ev),
+  });
+  let ocSession = null;
+  const ocModels = () => opencode.catalog(settings);
+  const pickModel = (list) =>
+    list.find((m) => `${m.provider}/${m.id}` === settings.agent.model) || list.find((m) => m.builtin) || list[0];
+  handle("agent:models", async () => {
+    const list = await ocModels();
+    const current = pickModel(list);
+    return {
+      models: list.map(({ file, ...m }) => m),
+      current: current ? `${current.provider}/${current.id}` : "",
+      available: oc.available(),
+      session: ocSession,
+    };
+  });
+  handle("agent:set-model", (_e, key) => {
+    const next = JSON.parse(JSON.stringify(settings));
+    next.agent.model = String(key || "");
+    saveSettings(next);
+  });
+  handle("agent:new-session", () => {
+    ocSession = null;
+  });
+  handle("agent:prompt", async (_e, text) => {
+    const list = await ocModels();
+    const model = pickModel(list);
+    if (!model) throw new Error("Kullanılabilir model yok. Modeller uygulamasından bir model ekleyin.");
+    if (model.provider === "glassai") {
+      if (!(llama.status().running && llama.model === model.file)) status(`${model.label} yükleniyor…`);
+      await llama.ensure(settings.models.llama_server, model.file, settings.models.llama_port);
+    }
+    if (!oc.running()) status("OpenCode başlatılıyor…");
+    await oc.ensure(opencode.buildConfig(list, settings, settings.models.llama_port));
+    if (!ocSession) ocSession = (await oc.createSession(String(text).slice(0, 60))).id;
+    status(`${model.label} düşünüyor…`);
+    await oc.prompt(ocSession, String(text), model);
+    return { session: ocSession, model: `${model.provider}/${model.id}` };
+  });
+  handle("agent:abort", () => ocSession && oc.abort(ocSession));
+  handle("agent:permission", (_e, id, reply) => oc.replyPermission(id, reply));
+  handle("agent:question", (_e, id, answers) => (answers ? oc.replyQuestion(id, answers) : oc.rejectQuestion(id)));
+  app.on("before-quit", () => oc.stop());
 }
 
 // ---------------------------------------------------------------------------
@@ -736,7 +805,24 @@ if (!app.requestSingleInstanceLock()) {
   // Test aid: GLASSAI_SNAPSHOT=<dir> writes a PNG of every window plus the
   // renderer console errors to <dir>, then quits.  Used for headless checks.
   const consoleLog = [];
+  // Light mode (software OpenGL, picom without blur): translucent glass on top
+  // of other windows is unreadable without blur, so make the shell's glass
+  // nearly opaque.  Tool views sit on the frame and keep their own styles.
+  const NO_BLUR_CSS = `
+    .glass-dark, .glass-dock { background: linear-gradient(135deg, rgba(30,41,59,.96) 0%, rgba(15,23,42,.97) 100%) !important; }
+    .glass-window { background: linear-gradient(135deg, rgba(30,41,59,.97) 0%, rgba(15,23,42,.98) 100%) !important; }
+    .theme-light .glass-dark, .theme-light .glass-dock,
+    .theme-light .glass-window { background: linear-gradient(135deg, rgba(255,255,255,.97) 0%, rgba(241,245,249,.96) 100%) !important; }
+    * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    /* every repaint is done by the CPU here: no endless animations */
+    .animate-spin, .animate-pulse, .animate-ping { animation: none !important; }`;
   app.on("web-contents-created", (_e, wc) => {
+    if (process.env.GLASSAI_SOFTWARE === "1") {
+      wc.on("did-finish-load", () => {
+        const url = wc.getURL();
+        if (url.startsWith("file:") && !url.includes("/ui/tools/")) wc.insertCSS(NO_BLUR_CSS).catch(() => {});
+      });
+    }
     wc.on("console-message", (event) => {
       const level = event.level ?? event.params?.level;
       if (level === "error" || level === "warning" || level === 3 || level === 2) {

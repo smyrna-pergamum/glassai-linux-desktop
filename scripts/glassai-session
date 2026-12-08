@@ -79,9 +79,27 @@ else
 fi
 
 # compositor -------------------------------------------------------------------
+# Software OpenGL (llvmpipe: no GPU, or a VM without 3D acceleration) makes
+# picom's GL blur and Electron's GPU process eat every CPU; use the light mode
+# there: xrender without blur (windows stay translucent) and Electron in
+# software rendering.
+software_gl() {
+    [ "${GLASSAI_FORCE_GL:-0}" = "1" ] && return 1
+    have glxinfo || return 1
+    glxinfo -B 2>/dev/null | grep -qiE 'renderer string:.*(llvmpipe|softpipe|swrast|software)'
+}
+LIGHT_MODE=0
+if software_gl; then
+    LIGHT_MODE=1
+    export GLASSAI_SOFTWARE=1
+    echo "yazılım OpenGL algılandı: hafif mod (bulanıklık kapalı)"
+fi
+
 start_picom() {
     local backend="$1"
-    picom ${PICOM_CONF:+--config "$PICOM_CONF"} --backend "$backend" &
+    local extra=()
+    [ "$LIGHT_MODE" = "1" ] && extra=(--blur-method none --no-fading-openclose)
+    picom ${PICOM_CONF:+--config "$PICOM_CONF"} --backend "$backend" "${extra[@]}" &
     local pid=$!
     sleep 1.2
     if kill -0 "$pid" 2>/dev/null; then
@@ -96,7 +114,11 @@ if [ "${GLASSAI_NO_PICOM:-0}" != "1" ] && have picom; then
         start_picom "$GLASSAI_PICOM_BACKEND" || echo "picom başlatılamadı"
     else
         # glx gives blur; xrender works everywhere (no blur, but transparency)
-        start_picom glx || start_picom xrender || echo "picom başlatılamadı"
+        if [ "$LIGHT_MODE" = "1" ]; then
+            start_picom xrender || echo "picom başlatılamadı"
+        else
+            start_picom glx || start_picom xrender || echo "picom başlatılamadı"
+        fi
     fi
 fi
 

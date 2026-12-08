@@ -60,4 +60,13 @@ function resolveCommand(command, args = []) {
   return { command: found, args, env: command === "glassai-agent" ? agentEnv() : {} };
 }
 
-module.exports = { resourcesRoot, which, python, agentEnv, resolveCommand };
+// Built-in AI parts (scripts/fetch-vendor.js): resources/{bin/opencode,llama,models}
+// in a package, vendor/ in a checkout.
+function bundled(...parts) {
+  if (process.resourcesPath && fs.existsSync(path.join(process.resourcesPath, "glassai"))) {
+    return path.join(process.resourcesPath, ...parts);
+  }
+  return path.join(path.resolve(__dirname, "..", ".."), "vendor", ...parts);
+}
+
+module.exports = { resourcesRoot, which, python, agentEnv, resolveCommand, bundled };

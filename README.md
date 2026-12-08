@@ -18,7 +18,7 @@ The UI matches the HTML prototypes in [`web-prototype/`](web-prototype/). It run
 on Electron, so CSS `backdrop-filter` and real glassmorphism work, and the
 **picom** compositor blurs whatever sits behind a window.
 
-> **Status 0.5.0.** Eight system tools were added (see below). **0.4.0:** The shell was rewritten from GTK4 to Electron, because GTK CSS
+> **Status 0.6.0.** The System Agent is now OpenCode with a built-in Qwen3 model (see below). **0.5.0:** Eight system tools were added. **0.4.0:** The shell was rewritten from GTK4 to Electron, because GTK CSS
 > cannot do `backdrop-filter`. The Python agent (policy, approvals, audit, tools)
 > stayed and is attached through a JSON-lines bridge. The window screenshots are real
 > captures of the application (`GLASSAI_SNAPSHOT`).
@@ -101,10 +101,34 @@ login screen (GDM / LightDM / SDDM)  →  "GlassAI" X11 session
 * Tasks with a progress ring, plus notes
 
 ### System agent
-Python, governed: policy (risk classes, path sandbox), approval dialog
-(once / this session / deny), dry run and an append-only audit log. 30+ tools: shell,
-files, processes, systemd, journal, hardware, packages, keyboard/mouse, screenshots +
-OCR, network. Also available as `glassai-agent` CLI and MCP server.
+The **System Agent** window is OpenCode with the built-in Qwen3 model (see below);
+the only setting is the model. The Python agent with policy (risk classes, path
+sandbox), approvals, dry run, an append-only audit log and 30+ tools (shell, files,
+processes, systemd, journal, hardware, packages, keyboard/mouse, screenshots + OCR,
+network) remains as the `glassai-agent` CLI and the MCP server that gives the
+AI Assistant its tools.
+
+---
+
+## System Agent and the built-in model
+
+The **System Agent** is [OpenCode](https://opencode.ai) embedded in GlassAI.
+GlassAI runs `opencode serve` in the background and shows the session in its
+own glass window. Its only setting is the **model**, a menu in the window's title bar.
+
+* **Qwen3 1.7B** (Q4_K_M, 1.1 GB) ships with GlassAI and runs on the bundled
+  llama.cpp `llama-server` (CPU). It works offline. The AI Assistant's
+  "local" engine uses it too.
+* **More models:** GGUF files you download under **AI Assistant → Models**, and
+  models you pull into Ollama, appear in the same menu. An API model from the
+  assistant's settings shows up there once it has a key.
+* Before it edits a file, runs a command or fetches a web page, the agent asks
+  in the window: *Allow once*, *Always allow* or *Reject*.
+
+The model needs about 2 GB of RAM. On a CPU, a 1.7B model is slow for long
+coding sessions; for real work pick a bigger GGUF or an API model.
+OpenCode, `llama-server` and the model are not in git. `npm run dist` downloads
+them into `vendor/` (`scripts/fetch-vendor.js`, versions and SHA-256 pinned).
 
 ---
 
@@ -138,7 +162,7 @@ first and written to the tool's audit log. The sources are in [`tools/`](tools/)
 ### Ubuntu / Debian (.deb, recommended for the desktop session)
 
 ```bash
-sudo apt install ./GlassAI-Desktop-0.5.0-amd64.deb
+sudo apt install ./GlassAI-Desktop-0.6.0-amd64.deb
 ```
 
 The package pulls in `openbox`, `picom`, `wmctrl`, `xdotool` and `x11-utils`. It
@@ -153,8 +177,8 @@ registers the **GlassAI** login session, `/usr/bin/glassai-desktop`,
 ### AppImage (try it without installing, inside your current desktop)
 
 ```bash
-chmod +x GlassAI-Desktop-0.5.0-x86_64.AppImage
-./GlassAI-Desktop-0.5.0-x86_64.AppImage          # app mode: opens as normal windows
+chmod +x GlassAI-Desktop-0.6.0-x86_64.AppImage
+./GlassAI-Desktop-0.6.0-x86_64.AppImage          # app mode: opens as normal windows
 ```
 
 ### A local model
@@ -180,7 +204,7 @@ npm run dist   # or copy a released .deb into release\
 
 Or double-click **`scripts/vm/GlassAI-Mint-Test.cmd`**: it downloads the ISO on first use (SHA-256 checked) and does the rest.
 
-The script creates the VM `GlassAI-Mint` (4 GB RAM, 4 CPUs, 3D acceleration, NAT with
+The script creates the VM `GlassAI-Mint` (half of the PC's RAM up to 8 GB, half of its CPUs, 3D acceleration when Hyper-V is off, NAT with
 `--nat-localhostreachable1 on`). It serves `release` at `http://10.0.2.2:8765` and types
 the install commands into the live session. LightDM then restarts straight into the
 **GlassAI** session. When the VM powers off, the live system is gone.
@@ -189,9 +213,13 @@ For a permanent Ubuntu 24.04 VM, `scripts/vm/create-vm.ps1` and
 `scripts/vm/install-glassai.ps1` still exist. The Ubuntu installer can stop at the
 last step behind an error-report dialog; in that case the Mint route is simpler.
 
-picom's blur needs 3D acceleration. Without it the session falls back to `xrender`:
-still translucent, but without blur. If the graphics stutter, add
-`export GLASSAI_SOFTWARE=1` to `~/.profile`.
+picom's blur needs 3D acceleration. **If Hyper-V is on (WSL, Windows Sandbox…)**,
+VirtualBox runs on Hyper-V, and a VM with 3D and a window hangs at boot. The script
+detects this and turns 3D off. The session then sees software OpenGL (llvmpipe) and
+switches to **light mode**: picom with `xrender`, no blur, nearly opaque glass, so the
+VM stays responsive. For the full glass look, turn Hyper-V off and run
+`mint-live-test.ps1 -Accel3D on` (`-Accel3D off` forces light mode). On real
+hardware with a GPU, GlassAI always runs with blur.
 
 ---
 

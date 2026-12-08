@@ -11,7 +11,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
-const { which } = require("./paths");
+const { which, bundled } = require("./paths");
 
 const HF = "https://huggingface.co";
 
@@ -290,6 +290,10 @@ async function ollamaDelete(base, model) {
 // ---------------------------------------------------------------------------
 // llama.cpp server
 // ---------------------------------------------------------------------------
+// Context of the built-in server.  Its f16 KV cache costs ~115 KB per token
+// for Qwen3 1.7B: 10k tokens = ~1.2 GB on top of the 1.1 GB model.
+const LLAMA_CONTEXT = 10240;
+
 class LlamaServer {
   constructor() {
     this.proc = null;
@@ -302,21 +306,52 @@ class LlamaServer {
   }
 
   start(binary, file, port) {
-    const found = which(binary || "llama-server");
+    // the llama-server that ships with GlassAI is the fallback
+    const found = which(binary || "llama-server") || which(bundled("llama", "llama-server"));
     if (!found) throw new ModelError("llama-server bulunamadı. llama.cpp kurun veya Ollama kullanın.");
     this.stop();
     this.log = "";
     this.model = file;
-    this.proc = spawn(found, ["-m", file, "--host", "127.0.0.1", "--port", String(port || 8080), "-c", "8192", "--jinja"], {
+    this.port = port || 8080;
+    // One slot with the whole context (agents send long prompts), flash
+    // attention, and short thinking: small Qwen3 models call tools reliably
+    // only when they may think a little (the assistant can still turn it off
+    // per request).
+    const args = ["-m", file, "--host", "127.0.0.1", "--port", String(this.port), "-c", String(LLAMA_CONTEXT), "-np", "1",
+      "--jinja", "-fa", "on", "-rea", "on", "--reasoning-budget", "384", "--no-webui"];
+    this.proc = spawn(found, args, {
       stdio: ["ignore", "pipe", "pipe"],
     });
-    const append = (d) => (this.log = (this.log + d).slice(-8000));
+    const append = (d) => (this.log = (this.log + d).slice(-60000));
     this.proc.stdout.on("data", append);
     this.proc.stderr.on("data", append);
-    this.proc.on("exit", () => {
-      this.proc = null;
+    const proc = this.proc;
+    proc.on("exit", () => {
+      if (this.proc === proc) this.proc = null;
     });
-    return `http://127.0.0.1:${port || 8080}/v1`;
+    return `http://127.0.0.1:${this.port}/v1`;
+  }
+
+  // Start (or switch to) `file` and wait until the model is loaded.
+  async ensure(binary, file, port, timeoutMs = 180000) {
+    const running = this.proc && this.proc.exitCode === null;
+    if (!running || this.model !== file || this.port !== (port || 8080)) this.start(binary, file, port);
+    const proc = this.proc;
+    const url = `http://127.0.0.1:${this.port}/health`;
+    const until = Date.now() + timeoutMs;
+    while (Date.now() < until) {
+      if (this.proc !== proc || !proc || proc.exitCode !== null) {
+        throw new ModelError(`llama-server kapandı: ${this.log.slice(-300)}`);
+      }
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(2000) });
+        if (res.ok) return `http://127.0.0.1:${this.port}/v1`;
+      } catch {
+        /* still loading */
+      }
+      await new Promise((r) => setTimeout(r, 700));
+    }
+    throw new ModelError("Model yüklenemedi (zaman aşımı).");
   }
 
   stop() {
@@ -347,4 +382,5 @@ module.exports = {
   ollamaPull,
   ollamaDelete,
   LlamaServer,
+  LLAMA_CONTEXT,
 };

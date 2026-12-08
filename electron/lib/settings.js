@@ -55,7 +55,8 @@ const DEFAULT_SETTINGS = {
       "Emin olmadığın bilgileri uydurma.",
     providers: {
       magnitude: { base_url: "http://127.0.0.1:10100/inference/v1", model: "", api_key: "" },
-      local: { base_url: "http://127.0.0.1:11434/v1", model: "", api_key: "" },
+      // GlassAI's own llama-server with the bundled Qwen3 (Ollama: :11434/v1)
+      local: { base_url: "http://127.0.0.1:8080/v1", model: "qwen3-1.7b", api_key: "" },
       api: { base_url: "https://api.openai.com/v1", model: "gpt-4o-mini", api_key: "" },
       claude: { command: "claude", args: "-p --output-format json", model: "" },
       codex: { command: "codex", args: "exec --skip-git-repo-check", model: "" },
@@ -81,6 +82,7 @@ const DEFAULT_SETTINGS = {
     dry_run: false,
     audit: true,
     runtime: { command: "opencode", args: "run", enabled: false },
+    model: "", // System Agent model, "provider/id"; empty = built-in Qwen3
     confirm_risks: ["write", "execute", "system", "destructive"],
   },
 };

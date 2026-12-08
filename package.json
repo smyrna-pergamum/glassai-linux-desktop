@@ -1,7 +1,7 @@
 {
   "name": "glassai-desktop",
   "productName": "GlassAI Desktop",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Glassmorphism desktop shell for Linux with a local AI assistant and a governed OS agent",
   "homepage": "https://github.com/smyrna-pergamum/glassai-linux-desktop",
   "license": "MIT",
@@ -16,9 +16,10 @@
     "start": "npm run build:css && npm run build:tools && electron .",
     "dev": "electron .",
     "test": "node --test electron/test/*.test.js",
-    "dist": "npm run build:css && npm run build:tools && electron-builder --linux AppImage deb",
-    "dist:dir": "npm run build:css && npm run build:tools && electron-builder --linux dir",
-    "build:tools": "node scripts/build-tools.js"
+    "dist": "npm run build:css && npm run build:tools && npm run fetch:vendor && electron-builder --linux AppImage deb",
+    "dist:dir": "npm run build:css && npm run build:tools && npm run fetch:vendor && electron-builder --linux dir",
+    "build:tools": "node scripts/build-tools.js",
+    "fetch:vendor": "node scripts/fetch-vendor.js"
   },
   "build": {
     "appId": "org.glassai.DesktopShell",
@@ -52,6 +53,25 @@
       {
         "from": "data",
         "to": "data"
+      },
+      {
+        "from": "vendor/bin/opencode",
+        "to": "bin/opencode"
+      },
+      {
+        "from": "vendor/llama",
+        "to": "llama",
+        "filter": [
+          "**/*",
+          "!BUILD"
+        ]
+      },
+      {
+        "from": "vendor/models",
+        "to": "models",
+        "filter": [
+          "*.gguf"
+        ]
       }
     ],
     "linux": {
@@ -86,10 +106,13 @@
         "libnss3",
         "libxss1",
         "libasound2t64 | libasound2",
-        "xdg-utils"
+        "xdg-utils",
+        "libgomp1",
+        "libssl3t64 | libssl3"
       ],
       "recommends": [
         "xterm | x-terminal-emulator",
+        "mesa-utils",
         "pulseaudio-utils",
         "network-manager",
         "dunst",

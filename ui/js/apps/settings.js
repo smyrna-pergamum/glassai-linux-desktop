@@ -1,8 +1,8 @@
-/* Settings — appearance, system agent policy, about. AI settings live in the assistant. */
+/* Settings — appearance, system agent model, about. AI settings live in the assistant. */
 (function () {
   "use strict";
   G.apps = G.apps || {};
-  const { $, $$, call, esc } = G;
+  const { $, call, esc } = G;
 
   const SECTIONS = [
     ["appearance", "palette", "Görünüm"],
@@ -19,12 +19,6 @@
       <div class="text-sm font-semibold text-white">${title}</div>
       ${hint ? `<div class="text-[11px] text-slate-400 mt-0.5">${hint}</div>` : ""}
       <div class="mt-3">${body}</div>
-    </div>`;
-
-  const toggleRow = (id, label, hint, on) => `
-    <div class="flex items-center justify-between gap-3 py-1.5">
-      <div><div class="text-xs text-slate-100">${label}</div>${hint ? `<div class="text-[10px] text-slate-400">${hint}</div>` : ""}</div>
-      <button data-toggle="${id}" class="toggle ${on ? "on" : ""}"></button>
     </div>`;
 
   function layout() {
@@ -99,39 +93,30 @@
     );
   }
 
-  function renderAgent() {
-    const a = G.settings.agent;
-    return (
-      card(
-        "Onay ve güvenlik",
-        `${toggleRow("enabled", "Sistem ajanı etkin", "Kapalıyken ajan ve MCP araçları çalışmaz.", a.enabled)}
-         ${toggleRow("allow_network", "Ağ araçlarına izin ver", "İndirme ve HTTP istekleri", a.allow_network)}
-         ${toggleRow("dry_run", "Varsayılan olarak deneme modu", "Araçlar çalıştırılmaz, yalnızca ne yapılacağı gösterilir.", a.dry_run)}
-         ${toggleRow("audit", "Denetim kaydı", "~/.local/share/glassai/audit.log", a.audit)}
-         <div class="grid grid-cols-2 gap-2 mt-3">
-           ${[["ask", "Onay iste", "Yazma/komut/sistem için onay"], ["strict", "Katı", "Her çağrı için onay"]]
-             .map(([id, label, hint]) => `<button data-mode="${id}" class="p-2.5 rounded-xl border text-left ${(a.mode === "strict" ? "strict" : "ask") === id ? "bg-emerald-500/15 border-emerald-400/30" : "bg-white/5 border-white/10"}"><div class="text-xs text-white">${label}</div><div class="text-[10px] text-slate-400">${hint}</div></button>`)
-             .join("")}
-         </div>`
-      ) +
-      card(
-        "Sınırlar",
-        `<div class="grid grid-cols-2 gap-3">
-          <label class="block"><span class="block text-[11px] text-slate-300 mb-1">En fazla adım</span><input id="max-steps" type="number" min="1" max="50" value="${a.max_steps}" class="${inputCls}"></label>
-          <label class="block"><span class="block text-[11px] text-slate-300 mb-1">Komut zaman aşımı (sn)</span><input id="cmd-timeout" type="number" min="5" max="3600" value="${a.command_timeout}" class="${inputCls}"></label>
-          <label class="block col-span-2"><span class="block text-[11px] text-slate-300 mb-1">İzin verilen klasörler (satır başına bir tane)</span>
-            <textarea id="roots" rows="3" class="${inputCls} font-mono resize-none">${esc((a.allowed_roots || []).join("\n"))}</textarea></label>
-        </div>`
-      ) +
-      card(
-        "Harici ajan (OpenCode vb.)",
-        `${toggleRow("runtime", "Harici ajanı etkinleştir", "Sistem Ajanı'nda 'Harici ajan' modu bu komutu çalıştırır.", a.runtime.enabled)}
-         <div class="grid grid-cols-2 gap-3 mt-2">
-           <input id="rt-cmd" value="${esc(a.runtime.command)}" class="${inputCls} font-mono" placeholder="opencode">
-           <input id="rt-args" value="${esc(a.runtime.args)}" class="${inputCls} font-mono" placeholder="run">
-         </div>`
-      ) +
-      `<div class="flex justify-end"><button id="agent-save" class="px-5 py-2 rounded-xl bg-blue-500/85 hover:bg-blue-500 text-white text-xs font-medium border border-white/20 keep-white">Kaydet</button></div>`
+  async function renderAgent() {
+    let info = { models: [], current: "" };
+    try {
+      info = await call("agent:models");
+    } catch {
+      /* shown as empty */
+    }
+    const groups = { glassai: "GlassAI (yerel)", ollama: "Ollama", api: "API" };
+    const options = Object.entries(groups)
+      .map(([p, label]) => {
+        const list = info.models.filter((m) => m.provider === p);
+        return list.length
+          ? `<optgroup label="${label}">${list.map((m) => `<option value="${esc(`${m.provider}/${m.id}`)}" ${`${m.provider}/${m.id}` === info.current ? "selected" : ""}>${esc(m.label)}</option>`).join("")}</optgroup>`
+          : "";
+      })
+      .join("");
+    return card(
+      "Model",
+      `<select id="agent-model" class="${inputCls}">${options || '<option value="">Model yok</option>'}</select>
+       <div class="flex gap-2 mt-3">
+         <button data-open-agent class="px-3 py-1.5 rounded-lg bg-emerald-500/85 hover:bg-emerald-500 text-white text-xs border border-white/20 keep-white">Sistem Ajanı'nı aç</button>
+         <button data-open-ai="models" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs border border-white/10">Başka model ekle</button>
+       </div>`,
+      "Sistem Ajanı OpenCode ile çalışır. Qwen3 1.7B sistemle birlikte gelir; Modeller'den indirdiğiniz GGUF ve Ollama modelleri de burada listelenir. Ajan, dosya değiştirmeden, komut çalıştırmadan ve internete çıkmadan önce izin ister."
     );
   }
 
@@ -156,12 +141,10 @@
     const body = $("#set-body");
     if (section === "appearance") body.innerHTML = renderAppearance();
     else if (section === "ai") body.innerHTML = renderAI();
-    else if (section === "agent") body.innerHTML = renderAgent();
+    else if (section === "agent") body.innerHTML = await renderAgent();
     else body.innerHTML = await renderAbout();
     G.icons();
   }
-
-  const draft = {};
 
   G.apps.settings = {
     async mount(el, args) {
@@ -170,6 +153,9 @@
       layout();
       await render();
       document.addEventListener("glass:settings", () => section !== "agent" && render());
+      root.addEventListener("change", (e) => {
+        if (e.target.id === "agent-model") call("agent:set-model", e.target.value).then(() => G.toast("Model seçildi", "ok"));
+      });
       root.addEventListener("click", async (e) => {
         const t = (s) => e.target.closest(s);
         let b;
@@ -185,37 +171,7 @@
         if ((b = t("[data-theme]"))) return G.saveSettings((s) => (s.dark_theme = b.dataset.theme === "dark"));
         if ((b = t("[data-avatar]"))) return G.saveSettings((s) => (s.assistant.avatar = b.dataset.avatar));
         if ((b = t("[data-open-ai]"))) return call("shell:open", "ai", { page: b.dataset.openAi });
-        if ((b = t("[data-toggle]"))) {
-          b.classList.toggle("on");
-          draft[b.dataset.toggle] = b.classList.contains("on");
-          return;
-        }
-        if ((b = t("[data-mode]"))) {
-          draft.mode = b.dataset.mode;
-          $$("[data-mode]").forEach((x) => {
-            const active = x === b;
-            x.classList.toggle("bg-emerald-500/15", active);
-            x.classList.toggle("border-emerald-400/30", active);
-            x.classList.toggle("bg-white/5", !active);
-            x.classList.toggle("border-white/10", !active);
-          });
-          return;
-        }
-        if (t("#agent-save")) {
-          await G.saveSettings((s) => {
-            const a = s.agent;
-            for (const key of ["enabled", "allow_network", "dry_run", "audit"]) if (key in draft) a[key] = draft[key];
-            if ("runtime" in draft) a.runtime.enabled = draft.runtime;
-            if (draft.mode) a.mode = draft.mode;
-            a.max_steps = Math.max(1, Number($("#max-steps").value) || a.max_steps);
-            a.command_timeout = Math.max(5, Number($("#cmd-timeout").value) || a.command_timeout);
-            a.allowed_roots = $("#roots").value.split("\n").map((x) => x.trim()).filter(Boolean);
-            a.runtime.command = $("#rt-cmd").value.trim() || a.runtime.command;
-            a.runtime.args = $("#rt-args").value.trim();
-          });
-          for (const k of Object.keys(draft)) delete draft[k];
-          G.toast("Ajan ayarları kaydedildi", "ok");
-        }
+        if (t("[data-open-agent]")) return call("shell:open", "agent");
       });
     },
     args(next) {

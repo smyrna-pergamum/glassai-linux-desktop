@@ -18,11 +18,19 @@
 param(
   [string]$Iso = (Join-Path $HOME "VirtualBox VMs\iso\linuxmint-22.3-xfce-64bit.iso"),
   [string]$Name = "GlassAI-Mint",
-  [int]$MemoryMB = 4096,
-  [int]$Cpus = 4,
-  [int]$BootWaitSeconds = 120
+  [int]$MemoryMB = 0,      # 0 = half of this PC's RAM, at most 8 GB (the live system runs in RAM)
+  [int]$Cpus = 0,          # 0 = half of this PC's logical CPUs, 2 to 8
+  [int]$BootWaitSeconds = 120,
+  # 3D (picom blur). Default: on unless Hyper-V/WSL is active, where 3D plus a
+  # VM window hangs the guest at boot.  -Accel3D on|off overrides.
+  [ValidateSet("auto", "on", "off")][string]$Accel3D = "auto"
 )
 $ErrorActionPreference = "Stop"
+if ($Cpus -le 0) { $Cpus = [math]::Max(2, [math]::Min(8, [int]([Environment]::ProcessorCount / 2))) }
+if ($MemoryMB -le 0) {
+  $hostMB = [int]((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1MB)
+  $MemoryMB = [math]::Max(4096, [math]::Min(8192, [int]($hostMB / 2 / 512) * 512))
+}
 $IsoUrl = "https://mirrors.edge.kernel.org/linuxmint/stable/22.3/linuxmint-22.3-xfce-64bit.iso"
 $IsoSha256 = "45a835b5dddaf40e84d776549e0b19b3fbd49673b6cc6434ebddbfcd217df776"
 
@@ -37,7 +45,7 @@ if (-not $deb) { throw "release\ klasöründe GlassAI-Desktop-*.deb yok (npm run
 # 1. ISO ------------------------------------------------------------------
 if (-not (Test-Path $Iso)) {
   Write-Host "==> Linux Mint ISO indiriliyor (2,9 GB): $IsoUrl"
-  New-Item -ItemType Directory -Force (Split-Path $Iso) | Out-Null
+  New-Item -ItemType Directory -Force (Split-Path $Iso) 2>$null | Out-Null
   & curl.exe -L -C - -o $Iso $IsoUrl
   if ($LASTEXITCODE -ne 0) { throw "ISO indirilemedi" }
   $hash = (Get-FileHash $Iso -Algorithm SHA256).Hash.ToLower()
@@ -45,50 +53,66 @@ if (-not (Test-Path $Iso)) {
 }
 
 # 2. VM -------------------------------------------------------------------
+# VBoxManage prints progress on stderr; PowerShell 5.1 would treat that as an error.
+$ErrorActionPreference = "Continue"
 $state = (& $vbox showvminfo $Name --machinereadable 2>$null | Select-String '^VMState=') -replace '.*="?([^"]*)"?', '$1'
 if ($state -eq "running" -or $state -eq "paused") {
   Write-Host "==> $Name çalışıyor; temiz bir deneme için kapatılıyor (canlı sistem, kaybolan bir şey yok)"
-  & $vbox controlvm $Name poweroff | Out-Null
+  & $vbox controlvm $Name poweroff 2>$null | Out-Null
   Start-Sleep -Seconds 3
 }
 if (-not $state) {
   Write-Host "==> VM oluşturuluyor: $Name"
-  & $vbox createvm --name $Name --ostype Ubuntu_64 --register | Out-Null
-  & $vbox storagectl $Name --name "SATA" --add sata --controller IntelAhci --portcount 2 | Out-Null
+  & $vbox createvm --name $Name --ostype Ubuntu_64 --register 2>$null | Out-Null
+  & $vbox storagectl $Name --name "SATA" --add sata --controller IntelAhci --portcount 2 2>$null | Out-Null
 }
-# 3D for picom's blur; the guest reaches this PC's 127.0.0.1 as 10.0.2.2
+# Hyper-V (WSL, Windows Sandbox, ...) makes VirtualBox run on the NEM engine.
+# There 3D works only for a headless VM, so the test uses software rendering
+# and GlassAI switches to its light mode (no blur, opaque glass).
+$hyperv = $false
+try { $hyperv = [bool](Get-CimInstance Win32_ComputerSystem).HypervisorPresent } catch { }
+if ($Accel3D -eq "auto") { $Accel3D = $(if ($hyperv) { "off" } else { "on" }) }
+if ($hyperv -and $Accel3D -eq "on") {
+  Write-Host "==> UYARI: Hyper-V etkin; 3D açıkken VM açılışta donabilir. Donarsa -Accel3D off kullanın."
+} elseif ($Accel3D -eq "off") {
+  Write-Host "==> 3D kapalı. GlassAI hafif modda açılır: bulanıklık yok, cam opak."
+  Write-Host "    Tam cam efekti için Hyper-V/WSL'i kapatıp betiği -Accel3D on ile çalıştırın."
+}
+# the guest reaches this PC's 127.0.0.1 as 10.0.2.2
 & $vbox modifyvm $Name --memory $MemoryMB --cpus $Cpus --vram 128 --graphicscontroller vmsvga `
-  --accelerate-3d on --nic1 nat --nat-localhostreachable1 on --mouse usbtablet --ioapic on --rtc-use-utc on | Out-Null
-& $vbox storageattach $Name --storagectl "SATA" --port 1 --device 0 --type dvddrive --medium $Iso | Out-Null
+  --accelerate-3d $Accel3D --nic1 nat --nat-localhostreachable1 on --mouse usbtablet --ioapic on --rtc-use-utc on 2>$null | Out-Null
+& $vbox storageattach $Name --storagectl "SATA" --port 1 --device 0 --type dvddrive --medium $Iso 2>$null | Out-Null
 
 # 3. deb server (exits by itself after the VM has downloaded the deb) ------
 $busy = Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue
 if (-not $busy) {
   $env:SERVE_ONCE = "1"
-  Start-Process node -ArgumentList "`"$repo\scripts\vm\serve-release.js`"" -WindowStyle Hidden | Out-Null
+  Start-Process node -ArgumentList "`"$repo\scripts\vm\serve-release.js`"" -WindowStyle Hidden 2>$null | Out-Null
 }
 Write-Host "==> deb: $($deb.Name) → http://10.0.2.2:8765/ (VM içinden)"
 
 # 4. boot the live session and type the install ---------------------------
-& $vbox startvm $Name --type gui | Out-Null
+# "separate": the VM runs as a headless process and the window is only a viewer.
+# Under Hyper-V (WSL on) the plain GUI start can hang the guest during boot.
+& $vbox startvm $Name --type separate 2>$null | Out-Null
 Write-Host "==> Mint canlı oturumu açılıyor; $BootWaitSeconds sn bekleniyor. Bu sırada VM penceresine dokunmayın."
 Start-Sleep -Seconds $BootWaitSeconds
 
-function Send-Text([string]$text) { & $vbox controlvm $Name keyboardputstring $text | Out-Null }
-function Send-Enter { & $vbox controlvm $Name keyboardputscancode 1c 9c | Out-Null }
+function Send-Text([string]$text) { & $vbox controlvm $Name keyboardputstring $text 2>$null | Out-Null }
+function Send-Enter { & $vbox controlvm $Name keyboardputscancode 1c 9c 2>$null | Out-Null }
 
 # Ctrl+Alt+T opens a terminal in Mint
-& $vbox controlvm $Name keyboardputscancode 1d 38 14 94 b8 9d | Out-Null
+& $vbox controlvm $Name keyboardputscancode 1d 38 14 94 b8 9d 2>$null | Out-Null
 Start-Sleep -Seconds 6
 # the live ISO lists itself as a "cdrom:" apt source, which breaks apt-get update
 $cmd = "wget -q http://10.0.2.2:8765/$($deb.Name) -O /tmp/glassai.deb && sudo sed -i '/^deb cdrom:/d' /etc/apt/sources.list; sudo apt-get update -qq; " +
-       "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/glassai.deb && " +
+       "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/glassai.deb && rm -f /tmp/glassai.deb && " +
        "printf '[Seat:*]\nautologin-user=mint\nautologin-session=glassai\nuser-session=glassai\n' | sudo tee /etc/lightdm/lightdm.conf.d/90-glassai.conf && " +
        "sudo systemctl restart lightdm"
 Send-Text $cmd
 Send-Enter
 Write-Host ""
-Write-Host "==> Kurulum komutu gönderildi. 1-3 dakika içinde VM, GlassAI oturumuyla yeniden açılır."
-Write-Host "    Kısayollar: Super = Başlat menüsü, Super+A = AI Asistan, Super+E = Dosyalar."
+Write-Host "==> Kurulum komutu gönderildi. 2-5 dakika içinde (deb ~1,3 GB, yerleşik Qwen3 dahil) VM, GlassAI oturumuyla yeniden açılır."
+Write-Host "    Kısayollar: Super = Başlat menüsü, Super+A = AI Asistan, Super+E = Dosyalar, Super+S = Sistem Ajanı (OpenCode + Qwen3)."
 Write-Host "    Sistem Araçları (Muster, NAVARCH, Bosun, …) Başlat menüsünde."
 Write-Host "    Terminal açılmadıysa: VM'de Ctrl+Alt+T'ye basıp betiği -BootWaitSeconds 180 ile yeniden çalıştırın."

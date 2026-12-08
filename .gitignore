@@ -28,3 +28,6 @@ node_modules/
 ui/vendor/
 release/
 ui/tools/
+
+# built-in AI (scripts/fetch-vendor.js)
+vendor/

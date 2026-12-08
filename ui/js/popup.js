@@ -115,20 +115,33 @@
     const draw = (q) => {
       const needle = q.trim().toLocaleLowerCase("tr");
       const shown = list.filter((a) => !needle || `${a.name} ${a.comment} ${a.keywords}`.toLocaleLowerCase("tr").includes(needle));
+      // GlassAI's own apps and the system tools come first when searching
+      const own = needle
+        ? Object.entries(G.APP_META).filter(([, m]) => `${m.title} ${m.subtitle || ""}`.toLocaleLowerCase("tr").includes(needle))
+        : [];
       $("#start-list").innerHTML =
+        own
+          .map(
+            ([id, m]) => `<button data-cmd='["shell:open","${id}"]' data-own class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white/10 text-left transition">
+              <div class="w-7 h-7 shrink-0 rounded-lg bg-gradient-to-br ${m.tile || "from-sky-400 to-indigo-500"} flex items-center justify-center keep-white"><i data-lucide="${m.icon}" class="w-3.5 h-3.5 text-white"></i></div>
+              <span class="text-xs text-slate-100 truncate">${esc(m.title)}</span></button>`
+          )
+          .join("") +
         shown
           .map(
             (a) => `<button data-app="${esc(a.id)}" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white/10 text-left transition" title="${esc(a.comment)}">
               ${appIcon(a)}<span class="text-xs text-slate-100 truncate">${esc(a.name)}</span></button>`
           )
-          .join("") || `<div class="col-span-2 text-center text-xs text-slate-400 py-6">Uygulama bulunamadı</div>`;
+          .join("");
+      if (!own.length && !shown.length)
+        $("#start-list").innerHTML = `<div class="col-span-2 text-center text-xs text-slate-400 py-6">Uygulama bulunamadı</div>`;
       G.icons();
     };
     draw("");
     $("#start-q").addEventListener("input", (e) => draw(e.target.value));
     $("#start-q").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
-        const first = $("#start-list [data-app]");
+        const first = $("#start-list [data-own], #start-list [data-app]");
         if (first) first.click();
       }
     });
