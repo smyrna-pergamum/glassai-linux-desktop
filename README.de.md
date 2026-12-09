@@ -17,7 +17,7 @@ Die Oberfläche entspricht den HTML-Prototypen in [`web-prototype/`](web-prototy
 Sie läuft auf Electron, daher funktionieren CSS-`backdrop-filter` und echter
 Glaseffekt. Der Compositor **picom** macht alles hinter einem Fenster unscharf.
 
-> **Stand 0.6.0.** Der Systemagent ist jetzt OpenCode mit eingebautem Qwen3-Modell (siehe unten). **0.5.0:** Acht Systemwerkzeuge sind dazugekommen. **0.4.0:** Die Shell wurde von GTK4 auf Electron umgeschrieben, weil GTK-CSS
+> **Stand 0.7.0.** Mehrere Tastaturbelegungen gleichzeitig, Windows-Programme über Wine und Tabs im Systemagenten (jeder Tab eine eigene Aufgabe). **0.6.0:** Der Systemagent ist jetzt OpenCode mit eingebautem Qwen3-Modell (siehe unten). **0.5.0:** Acht Systemwerkzeuge sind dazugekommen. **0.4.0:** Die Shell wurde von GTK4 auf Electron umgeschrieben, weil GTK-CSS
 > kein `backdrop-filter` kann. Der Python-Agent (Richtlinie, Freigaben, Audit,
 > Werkzeuge) bleibt erhalten und ist über eine JSON-Lines-Brücke angebunden.
 
@@ -55,7 +55,7 @@ Anmeldebildschirm (GDM / LightDM / SDDM)  →  X11-Sitzung „GlassAI“
 
 * **Desktop:** Hintergrund des Prototyps, Verknüpfungen, Kontextmenü. Dock mit
   Start, KI-Kugel, GlassAI-Apps und **Fenstern aller anderen Programme**, dazu WLAN,
-  Lautstärke, Tastatur (TR/EN), Akku und Uhr. Startmenü mit **allen installierten
+  Lautstärke, Tastaturbelegung (mehrere, siehe unten), Akku und Uhr. Startmenü mit **allen installierten
   Programmen**, Sperren, Ruhezustand, Abmelden, Neustart und Ausschalten. Dunkles und
   helles Glas-Theme.
 * **KI-Assistent:**
@@ -98,6 +98,22 @@ SHA-256 festgelegt).
 
 ---
 
+## Tastaturbelegungen und Windows-Programme
+
+**Tastaturbelegungen.** Unter Einstellungen → Klavye lassen sich bis zu vier XKB-Belegungen
+(jede Belegung und Variante aus `/usr/share/X11/xkb/rules/evdev.lst`) und das
+Umschaltkürzel wählen: Alt+Shift, Strg+Shift, Super+Leertaste, Feststelltaste oder beide
+Shift-Tasten. Das Panel zeigt die aktive Belegung; Klick wechselt zur nächsten,
+Rechtsklick öffnet die Liste. Darunter arbeitet XKB (`setxkbmap`); ein kleiner Beobachter
+(`glassai/xkbgroup.py`, libX11 über ctypes) hält Anzeige und Bildschirmtastatur aktuell.
+
+**Windows-Programme (Wine).** Das deb empfiehlt `wine` und `winetricks`, `apt install`
+installiert sie mit (mit 32-Bit-Teil etwa 1,5 GB; ohne: `apt install ./GlassAI-Desktop-0.7.0-amd64.deb wine- winetricks-`). Die App *Windows Uygulamaları* startet `.exe`/`.msi`-Dateien, listet
+die installierten Programme (auch im Startmenü) und öffnet die Wine-Werkzeuge (winecfg,
+Deinstallation, Explorer, regedit, Taskmanager, winetricks, „alle beenden“). Ein
+Doppelklick auf eine `.exe` in Dateien öffnet sie in Wine. Nicht jedes Programm läuft
+unter Wine (appdb.winehq.org); 32-Bit-Programme brauchen `wine32` (i386).
+
 ## Systemwerkzeuge
 
 Acht Werkzeuge desselben Autors gehören zu GlassAI. Es sind Portierungen der
@@ -126,13 +142,13 @@ im Audit-Log des Werkzeugs festgehalten. Die Quellen liegen in [`tools/`](tools/
 ## Installation
 
 ```bash
-sudo apt install ./GlassAI-Desktop-0.6.0-amd64.deb
+sudo apt install ./GlassAI-Desktop-0.7.0-amd64.deb
 ```
 
 **Abmelden → Benutzer anklicken → Zahnrad unten rechts → „GlassAI“ → anmelden.**
 
 Ohne Installation (App-Modus in der aktuellen Sitzung):
-`./GlassAI-Desktop-0.6.0-x86_64.AppImage`
+`./GlassAI-Desktop-0.7.0-x86_64.AppImage`
 
 Lokales Modell: `curl -fsSL https://ollama.com/install.sh | sh`, dann
 **KI-Assistent → Modeller → İndir → Kullan**.

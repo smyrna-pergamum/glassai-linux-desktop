@@ -23,7 +23,10 @@ param(
   [int]$BootWaitSeconds = 120,
   # 3D (picom blur). Default: on unless Hyper-V/WSL is active, where 3D plus a
   # VM window hangs the guest at boot.  -Accel3D on|off overrides.
-  [ValidateSet("auto", "on", "off")][string]$Accel3D = "auto"
+  [ValidateSet("auto", "on", "off")][string]$Accel3D = "auto",
+  # Wine (deb Recommends) pulls ~1.5 GB with its 32-bit part: more than a live
+  # session (which runs in RAM) can hold.  Skipped unless -WithWine.
+  [switch]$WithWine
 )
 $ErrorActionPreference = "Stop"
 if ($Cpus -le 0) { $Cpus = [math]::Max(2, [math]::Min(8, [int]([Environment]::ProcessorCount / 2))) }
@@ -106,7 +109,7 @@ function Send-Enter { & $vbox controlvm $Name keyboardputscancode 1c 9c 2>$null 
 Start-Sleep -Seconds 6
 # the live ISO lists itself as a "cdrom:" apt source, which breaks apt-get update
 $cmd = "wget -q http://10.0.2.2:8765/$($deb.Name) -O /tmp/glassai.deb && sudo sed -i '/^deb cdrom:/d' /etc/apt/sources.list; sudo apt-get update -qq; " +
-       "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/glassai.deb && rm -f /tmp/glassai.deb && " +
+       "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/glassai.deb$(if (-not $WithWine) { ' wine- winetricks-' }) && rm -f /tmp/glassai.deb && " +
        "printf '[Seat:*]\nautologin-user=mint\nautologin-session=glassai\nuser-session=glassai\n' | sudo tee /etc/lightdm/lightdm.conf.d/90-glassai.conf && " +
        "sudo systemctl restart lightdm"
 Send-Text $cmd

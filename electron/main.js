@@ -11,7 +11,7 @@
 // list (wmctrl) and shown in the dock next to the GlassAI apps.
 "use strict";
 
-const { app, BrowserWindow, WebContentsView, ipcMain, screen, shell, nativeTheme } = require("electron");
+const { app, BrowserWindow, WebContentsView, ipcMain, screen, shell, nativeTheme, dialog } = require("electron");
 const fs = require("fs");
 const path = require("path");
 
@@ -21,6 +21,8 @@ const models = require("./lib/models");
 const system = require("./lib/system");
 const { AgentBridge } = require("./lib/agent");
 const opencode = require("./lib/opencode");
+const keyboard = require("./lib/keyboard");
+const wine = require("./lib/wine");
 const tools = require("./tools");
 
 const UI = path.join(__dirname, "..", "ui");
@@ -36,10 +38,12 @@ const APPS = {
   files: { title: "Dosyalar", icon: "folder", color: "text-amber-400", w: 940, h: 580, minW: 560, minH: 380 },
   agent: { title: "Sistem Ajanı", icon: "cpu", color: "text-violet-300", w: 900, h: 640, minW: 560, minH: 400 },
   settings: { title: "Ayarlar", icon: "settings", color: "text-slate-300", w: 820, h: 640, minW: 560, minH: 420 },
+  windows: { title: "Windows Uygulamaları", icon: "app-window", color: "text-sky-300", w: 860, h: 600, minW: 560, minH: 420 },
   notes: { title: "Notlar", icon: "sticky-note", color: "text-orange-400", w: 620, h: 480, minW: 380, minH: 300 },
 };
 
 let settings = settingsLib.load();
+const kbd = new keyboard.Keyboard({ onChange: (s) => broadcast("kbd:changed", s) });
 const engine = new ai.Engine(() => settings);
 const llama = new models.LlamaServer();
 const layers = {};
@@ -591,21 +595,58 @@ function registerIpc() {
   });
   handle("sys:battery", () => system.battery());
   handle("sys:network", () => system.network());
-  handle("sys:keyboard", (_e, lang) => (lang ? system.setKeyboard(lang) : system.getKeyboard()));
+  // keyboard layouts (electron/lib/keyboard.js)
+  handle("kbd:state", () => kbd.state());
+  handle("kbd:catalog", () => keyboard.catalog());
+  handle("kbd:next", () => kbd.next());
+  handle("kbd:select", (_e, i) => kbd.select(Number(i) || 0));
+  handle("kbd:apply", async (_e, list, toggle) => {
+    const s = await kbd.apply(list, toggle);
+    saveSettings({ ...settings, keyboard: { layouts: s.layouts.map(({ layout, variant }) => ({ layout, variant })), toggle: s.toggle } });
+    return s;
+  });
+
+  // Windows programs (electron/lib/wine.js)
+  handle("wine:status", () => wine.status(settings));
+  handle("wine:programs", () => wine.programs());
+  handle("wine:run", (_e, file) => wine.run(String(file || ""), settings));
+  handle("wine:tool", (_e, name) => wine.tool(String(name || ""), settings));
+  handle("wine:prepare", () => wine.prepare(settings));
+  handle("wine:launch", (_e, entry) => wine.launch(entry, settings));
+  handle("wine:install", () =>
+    system.launchApp({
+      exec: `sh -c "echo 'GlassAI: Wine kuruluyor (sudo parolası istenebilir)'; sudo apt-get install -y wine winetricks; echo; echo 'Bitti. Kapatmak için Enter.'; read x"`,
+      terminal: true,
+    })
+  );
+  handle("wine:pick", async (e) => {
+    const win = BrowserWindow.fromWebContents(e.sender);
+    const r = await dialog.showOpenDialog(win, {
+      title: "Windows programı seç",
+      properties: ["openFile"],
+      filters: [{ name: "Windows programları", extensions: ["exe", "msi", "bat", "cmd", "com", "lnk", "EXE", "MSI"] }, { name: "Tümü", extensions: ["*"] }],
+    });
+    return r.canceled ? null : r.filePaths[0];
+  });
   handle("sys:volume", (_e, percent) => (percent == null ? system.volume() : system.setVolume(percent)));
   handle("sys:user-dirs", () => system.userDirs());
   handle("sys:recent", () => system.recentFiles());
   handle("sys:list-dir", (_e, dir, hidden) => system.listDir(dir, hidden));
   handle("sys:open-path", async (_e, p) => {
+    // Windows programs open in Wine; without Wine, the Windows app offers to install it
+    if (wine.isRunnable(p)) {
+      if ((await wine.status(settings)).installed) return wine.run(p, settings);
+      return openApp("windows", { file: p });
+    }
     const error = await shell.openPath(p);
     if (error) throw new Error(error);
   });
   handle("sys:trash", (_e, p) => shell.trashItem(p));
   handle("sys:mkdir", (_e, p) => fs.mkdirSync(p));
-  handle("sys:apps", () => system.desktopApps());
+  handle("sys:apps", () => [...system.desktopApps(), ...wine.programs().map((w) => ({ ...w, id: `wine:${w.id}`, wine: true, categories: ["Wine"] }))]);
   handle("sys:launch", (_e, appEntry) => {
     hidePopup();
-    return system.launchApp(appEntry);
+    return appEntry && appEntry.wine ? wine.launch(appEntry, settings) : system.launchApp(appEntry);
   });
   handle("sys:terminal", (_e, cwd) => system.openTerminal(typeof cwd === "string" ? cwd : undefined));
   handle("sys:open-url", (_e, url) => {
@@ -712,12 +753,13 @@ function registerIpc() {
   app.on("before-quit", () => bridge.stop());
 
   // System Agent = embedded OpenCode; the user only picks the model --------
-  const status = (text, busy = true) => broadcast("agent:oc", { type: "glassai.status", properties: { text, busy } });
+  // Every tab of the agent window is its own OpenCode session; `tab` routes
+  // status lines to the tab that asked before its session exists.
+  const status = (text, tab, busy = true) => broadcast("agent:oc", { type: "glassai.status", properties: { text, busy, tab } });
   const oc = new opencode.OpenCodeServer({
     dataDir: app.getPath("userData"),
     onEvent: (ev) => broadcast("agent:oc", ev),
   });
-  let ocSession = null;
   const ocModels = () => opencode.catalog(settings);
   const pickModel = (list) =>
     list.find((m) => `${m.provider}/${m.id}` === settings.agent.model) || list.find((m) => m.builtin) || list[0];
@@ -728,7 +770,6 @@ function registerIpc() {
       models: list.map(({ file, ...m }) => m),
       current: current ? `${current.provider}/${current.id}` : "",
       available: oc.available(),
-      session: ocSession,
     };
   });
   handle("agent:set-model", (_e, key) => {
@@ -736,25 +777,22 @@ function registerIpc() {
     next.agent.model = String(key || "");
     saveSettings(next);
   });
-  handle("agent:new-session", () => {
-    ocSession = null;
-  });
-  handle("agent:prompt", async (_e, text) => {
+  handle("agent:prompt", async (_e, text, session, tab) => {
     const list = await ocModels();
     const model = pickModel(list);
     if (!model) throw new Error("Kullanılabilir model yok. Modeller uygulamasından bir model ekleyin.");
     if (model.provider === "glassai") {
-      if (!(llama.status().running && llama.model === model.file)) status(`${model.label} yükleniyor…`);
+      if (!(llama.status().running && llama.model === model.file)) status(`${model.label} yükleniyor…`, tab);
       await llama.ensure(settings.models.llama_server, model.file, settings.models.llama_port);
     }
-    if (!oc.running()) status("OpenCode başlatılıyor…");
+    if (!oc.running()) status("OpenCode başlatılıyor…", tab);
     await oc.ensure(opencode.buildConfig(list, settings, settings.models.llama_port));
-    if (!ocSession) ocSession = (await oc.createSession(String(text).slice(0, 60))).id;
-    status(`${model.label} düşünüyor…`);
-    await oc.prompt(ocSession, String(text), model);
-    return { session: ocSession, model: `${model.provider}/${model.id}` };
+    const id = typeof session === "string" && session ? session : (await oc.createSession(String(text).slice(0, 60))).id;
+    status(`${model.label} düşünüyor…`, tab);
+    await oc.prompt(id, String(text), model);
+    return { session: id, model: `${model.provider}/${model.id}` };
   });
-  handle("agent:abort", () => ocSession && oc.abort(ocSession));
+  handle("agent:abort", (_e, session) => session && oc.abort(String(session)));
   handle("agent:permission", (_e, id, reply) => oc.replyPermission(id, reply));
   handle("agent:question", (_e, id, answers) => (answers ? oc.replyQuestion(id, answers) : oc.rejectQuestion(id)));
   app.on("before-quit", () => oc.stop());
@@ -763,6 +801,16 @@ function registerIpc() {
 // ---------------------------------------------------------------------------
 // startup
 // ---------------------------------------------------------------------------
+// Keyboard: put the saved layouts in place, then follow shortcut switches.
+function startKeyboard() {
+  const k = settings.keyboard || {};
+  const ready = k.layouts && k.layouts.length
+    ? kbd.apply(k.layouts, k.toggle).catch((err) => console.error("klavye:", err.message))
+    : Promise.resolve();
+  ready.then(() => kbd.watch());
+  app.on("before-quit", () => kbd.stop());
+}
+
 function handleArgs(args) {
   if (args.includes("--toggle-start")) {
     if (layers.popup && layers.popup.isVisible()) hidePopup();
@@ -786,6 +834,7 @@ if (!app.requestSingleInstanceLock()) {
     nativeTheme.themeSource = settings.dark_theme ? "dark" : "light";
     registerIpc();
     createLayers();
+    startKeyboard();
     pollWindows();
     pollTimer = setInterval(pollWindows, 1200);
     const start = process.env.GLASSAI_START_APP;

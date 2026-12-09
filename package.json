@@ -1,7 +1,7 @@
 {
   "name": "glassai-desktop",
   "productName": "GlassAI Desktop",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Glassmorphism desktop shell for Linux with a local AI assistant and a governed OS agent",
   "homepage": "https://github.com/smyrna-pergamum/glassai-linux-desktop",
   "license": "MIT",
@@ -102,6 +102,7 @@
         "xdotool",
         "x11-utils",
         "x11-xserver-utils",
+        "x11-xkb-utils",
         "libgtk-3-0",
         "libnss3",
         "libxss1",
@@ -120,7 +121,9 @@
         "scrot",
         "tesseract-ocr",
         "libnotify-bin",
-        "fonts-noto-color-emoji"
+        "fonts-noto-color-emoji",
+        "wine",
+        "winetricks"
       ],
       "afterInstall": "scripts/deb-postinst.sh",
       "afterRemove": "scripts/deb-postrm.sh"

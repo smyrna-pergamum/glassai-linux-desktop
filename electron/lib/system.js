@@ -78,18 +78,6 @@ async function network() {
   return up ? { kind: "ethernet", name: up[0], signal: 100, online: true } : { kind: "none", name: "Bağlantı yok", signal: 0, online: false };
 }
 
-async function setKeyboard(lang) {
-  const layout = lang === "EN" ? "us" : "tr";
-  const res = await run("setxkbmap", [layout]);
-  return res.ok;
-}
-
-async function getKeyboard() {
-  const res = await run("setxkbmap", ["-query"]);
-  const m = /layout:\s+(\S+)/.exec(res.stdout);
-  return m ? (m[1].startsWith("tr") ? "TR" : "EN") : null;
-}
-
 async function volume() {
   const res = await run("pactl", ["get-sink-volume", "@DEFAULT_SINK@"]);
   const m = /(\d+)%/.exec(res.stdout);
@@ -442,8 +430,6 @@ module.exports = {
   detach,
   battery,
   network,
-  setKeyboard,
-  getKeyboard,
   volume,
   setVolume,
   userInfo,

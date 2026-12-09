@@ -3,11 +3,12 @@
   "use strict";
   const { $, call, on, esc } = G;
 
-  const OWN = ["files", "agent", "notes", "settings", ...Object.keys(G.TOOL_META)];
+  const OWN = ["files", "agent", "notes", "windows", "settings", ...Object.keys(G.TOOL_META)];
   let states = {};
   let focused = null;
   let windows = [];
   let apps = [];
+  let kbd = null; // keyboard layouts (kbd:state)
 
   // ------------------------------------------------------------------ dock
   function appForWindow(w) {
@@ -165,7 +166,6 @@
     const dark = G.settings.dark_theme !== false;
     $("#system-status-widget").style.color = dark ? "#ffffff" : "#000000";
     $("#system-status-widget").classList.toggle("drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]", dark);
-    $("#lang-btn").textContent = G.settings.lang || "TR";
   }
 
   function quickSettings(btn) {
@@ -228,10 +228,26 @@
       const fc = e.target.closest("[data-class]");
       if (fc) contextForForeign(fc.dataset.class, fc);
     });
+    // keyboard layout indicator: click = next layout, right click = list
+    const showKbd = (s) => {
+      kbd = s;
+      const btn = $("#lang-btn");
+      btn.classList.toggle("hidden", !s || !s.available || !s.active);
+      if (!s || !s.active) return;
+      btn.textContent = s.active.short;
+      btn.title = `Klavye: ${s.active.name}${s.layouts.length > 1 ? " · tıkla: sıradaki, sağ tık: liste" : " · sağ tık: düzen ekle"}`;
+    };
+    call("kbd:state").then(showKbd).catch(() => showKbd(null));
+    on("kbd:changed", showKbd);
     $("#lang-btn").addEventListener("click", async () => {
-      const lang = (G.settings.lang || "TR") === "TR" ? "EN" : "TR";
-      await G.saveSettings((s) => (s.lang = lang));
-      call("sys:keyboard", lang).catch(() => {});
+      if (kbd && kbd.layouts.length < 2) return call("shell:open", "settings", { section: "keyboard" });
+      showKbd(await call("kbd:next").catch(() => kbd));
+    });
+    $("#lang-btn").addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      const items = ((kbd && kbd.layouts) || []).map((l, i) => ({ label: `${l.short} — ${l.name}`, icon: i === 0 ? "check" : "keyboard", command: ["kbd:select", i] }));
+      items.push({ label: "Klavye düzenleri…", icon: "settings", command: ["shell:open", "settings", { section: "keyboard" }] });
+      openContext($("#lang-btn"), "Klavye düzeni", items);
     });
     for (const id of ["#net-btn", "#vol-btn", "#bat-btn", "#clock-btn"]) {
       $(id).addEventListener("click", (e) => quickSettings(e.currentTarget));

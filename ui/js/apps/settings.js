@@ -6,6 +6,7 @@
 
   const SECTIONS = [
     ["appearance", "palette", "Görünüm"],
+    ["keyboard", "keyboard", "Klavye"],
     ["ai", "sparkles", "AI Asistan"],
     ["agent", "shield-check", "Sistem Ajanı"],
     ["about", "info", "Hakkında"],
@@ -120,6 +121,64 @@
     );
   }
 
+  // ------------------------------------------------------------ keyboard
+  let kb = null; // kbd:state
+  let catalog = null; // kbd:catalog
+  let draftKb = null; // { layouts: [{layout, variant}], toggle }
+
+  async function renderKeyboard() {
+    try {
+      kb = await call("kbd:state");
+      catalog = catalog || (await call("kbd:catalog"));
+    } catch (err) {
+      return card("Klavye", `<div class="text-xs text-rose-300">${esc(err.message)}</div>`);
+    }
+    if (!kb.available) return card("Klavye", '<div class="text-xs text-slate-300">setxkbmap bulunamadı (x11-xkb-utils paketi).</div>');
+    if (!draftKb) draftKb = { layouts: kb.layouts.map(({ layout, variant }) => ({ layout, variant })), toggle: kb.toggle || "grp:alt_shift_toggle" };
+    const name = (l) => {
+      const base = (catalog.layouts.find((x) => x.id === l.layout) || {}).name || l.layout;
+      const v = l.variant ? ((catalog.variants[l.layout] || []).find((x) => x.id === l.variant) || {}).name || l.variant : "";
+      return v || base;
+    };
+    const rows = draftKb.layouts
+      .map(
+        (l, i) => `<div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10">
+          <span class="w-10 text-center text-[11px] font-bold text-sky-300">${esc(l.layout.toUpperCase().slice(0, 3))}</span>
+          <span class="flex-1 text-xs text-white truncate">${esc(name(l))}</span>
+          ${i === 0 ? '<span class="text-[10px] text-emerald-300 mr-1">etkin</span>' : ""}
+          <button data-kb-up="${i}" class="w-6 h-6 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 ${i === 0 ? "invisible" : ""}" title="Yukarı">${G.icon("arrow-up", "w-3.5 h-3.5")}</button>
+          <button data-kb-del="${i}" class="w-6 h-6 rounded-lg hover:bg-rose-500/40 flex items-center justify-center text-slate-300 ${draftKb.layouts.length < 2 ? "invisible" : ""}" title="Kaldır">${G.icon("x", "w-3.5 h-3.5")}</button>
+        </div>`
+      )
+      .join("");
+    const layoutOptions = catalog.layouts
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name, "tr"))
+      .map((l) => `<option value="${esc(l.id)}">${esc(l.name)} (${esc(l.id)})</option>`)
+      .join("");
+    const toggles = kb.toggles.map(([id, label]) => `<option value="${esc(id)}" ${id === draftKb.toggle ? "selected" : ""}>${esc(label)}</option>`).join("");
+    const full = draftKb.layouts.length >= 4;
+    return (
+      card("Klavye düzenleri", `<div class="space-y-1.5 max-w-lg">${rows}</div>
+        <div class="flex gap-2 mt-3 max-w-lg ${full ? "hidden" : ""}">
+          <input id="kb-filter" class="${inputCls} !w-40" placeholder="Ara…">
+          <select id="kb-layout" class="${inputCls}">${layoutOptions}</select>
+          <select id="kb-variant" class="${inputCls}"><option value="">Varsayılan</option></select>
+          <button id="kb-add" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs border border-white/10 shrink-0">Ekle</button>
+        </div>`,
+        "En fazla 4 düzen. Üstteki etkin düzendir; paneldeki kısaltmaya tıklayarak ya da kısayolla sıradakine geçersiniz.") +
+      card("Geçiş kısayolu", `<select id="kb-toggle" class="${inputCls} max-w-xs">${toggles}</select>`, "Düzenler arasında geçmek için basılacak tuşlar.") +
+      `<div class="flex gap-2"><button id="kb-save" class="px-4 py-2 rounded-xl bg-blue-500/85 hover:bg-blue-500 text-white text-xs border border-white/20 keep-white">Uygula ve kaydet</button>
+        <button id="kb-reset" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs border border-white/10">Vazgeç</button></div>`
+    );
+  }
+
+  function fillVariants() {
+    const sel = $("#kb-layout");
+    const list = (catalog && catalog.variants[sel.value]) || [];
+    $("#kb-variant").innerHTML = '<option value="">Varsayılan</option>' + list.map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("");
+  }
+
   async function renderAbout() {
     const info = await G.api.info();
     const user = await call("sys:user");
@@ -142,6 +201,13 @@
     if (section === "appearance") body.innerHTML = renderAppearance();
     else if (section === "ai") body.innerHTML = renderAI();
     else if (section === "agent") body.innerHTML = await renderAgent();
+    else if (section === "keyboard") {
+      body.innerHTML = await renderKeyboard();
+      if ($("#kb-layout")) {
+        $("#kb-layout").value = draftKb.layouts.some((l) => l.layout === "us") ? "tr" : "us";
+        fillVariants();
+      }
+    }
     else body.innerHTML = await renderAbout();
     G.icons();
   }
@@ -152,8 +218,25 @@
       if (args && args.section) section = args.section;
       layout();
       await render();
-      document.addEventListener("glass:settings", () => section !== "agent" && render());
+      document.addEventListener("glass:settings", () => !["agent", "keyboard"].includes(section) && render());
+      root.addEventListener("input", (e) => {
+        if (e.target.id !== "kb-filter") return;
+        const q = e.target.value.toLocaleLowerCase("tr");
+        const sel = $("#kb-layout");
+        let first = null;
+        for (const o of sel.options) {
+          const hit = !q || o.textContent.toLocaleLowerCase("tr").includes(q);
+          o.hidden = !hit;
+          if (hit && !first) first = o;
+        }
+        if (first && sel.selectedOptions[0] && sel.selectedOptions[0].hidden) {
+          sel.value = first.value;
+          fillVariants();
+        }
+      });
       root.addEventListener("change", (e) => {
+        if (e.target.id === "kb-layout") return fillVariants();
+        if (e.target.id === "kb-toggle") draftKb.toggle = e.target.value;
         if (e.target.id === "agent-model") call("agent:set-model", e.target.value).then(() => G.toast("Model seçildi", "ok"));
       });
       root.addEventListener("click", async (e) => {
@@ -161,6 +244,34 @@
         let b;
         if ((b = t("[data-sec]"))) {
           section = b.dataset.sec;
+          return render();
+        }
+        if (t("#kb-add")) {
+          const l = { layout: $("#kb-layout").value, variant: $("#kb-variant").value };
+          if (!draftKb.layouts.some((x) => x.layout === l.layout && x.variant === l.variant)) draftKb.layouts.push(l);
+          return render();
+        }
+        if ((b = t("[data-kb-del]"))) {
+          draftKb.layouts.splice(Number(b.dataset.kbDel), 1);
+          return render();
+        }
+        if ((b = t("[data-kb-up]"))) {
+          const i = Number(b.dataset.kbUp);
+          [draftKb.layouts[i - 1], draftKb.layouts[i]] = [draftKb.layouts[i], draftKb.layouts[i - 1]];
+          return render();
+        }
+        if (t("#kb-reset")) {
+          draftKb = null;
+          return render();
+        }
+        if (t("#kb-save")) {
+          try {
+            await call("kbd:apply", draftKb.layouts, draftKb.toggle);
+            draftKb = null;
+            G.toast("Klavye düzenleri uygulandı", "ok");
+          } catch (err) {
+            G.toast(err.message, "error");
+          }
           return render();
         }
         if (t("#display-name-save")) {

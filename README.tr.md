@@ -18,7 +18,7 @@ Arayüz [`web-prototype/`](web-prototype/) içindeki HTML prototiplerle aynıdı
 Electron üzerinde çalıştığı için CSS `backdrop-filter` ve gerçek cam efekti çalışır.
 Pencerenin arkasındaki her şey **picom** compositor'ı ile bulanıklaştırılır.
 
-> **Durum 0.6.0.** Sistem Ajanı artık yerleşik Qwen3 modeliyle çalışan OpenCode (aşağıda). **0.5.0:** Sekiz sistem aracı eklendi. **0.4.0:** Kabuk GTK4'ten Electron'a yeniden yazıldı, çünkü GTK CSS
+> **Durum 0.7.0.** Aynı anda birden çok klavye düzeni, Wine ile Windows programları ve Sistem Ajanı'nda sekmeler (her sekme ayrı görev, yan yana çalışır). **0.6.0:** Sistem Ajanı artık yerleşik Qwen3 modeliyle çalışan OpenCode (aşağıda). **0.5.0:** Sekiz sistem aracı eklendi. **0.4.0:** Kabuk GTK4'ten Electron'a yeniden yazıldı, çünkü GTK CSS
 > `backdrop-filter` desteklemiyor. Python ajanı (politika, onay, denetim, araçlar)
 > korundu ve JSON-lines köprüsüyle bağlandı. Pencere görüntüleri uygulamanın gerçek
 > ekran görüntüleridir (`GLASSAI_SNAPSHOT`).
@@ -65,7 +65,7 @@ giriş ekranı (GDM / LightDM / SDDM)  →  "GlassAI" X11 oturumu
 * Dock paneli: başlat düğmesi, AI küresi, sabitlenmiş GlassAI uygulamaları ve
   **diğer tüm uygulamaların pencereleri**. Pencereler uygulamaya göre gruplanır,
   simgeleriyle gösterilir; küçültülebilir, geri getirilebilir, kapatılabilir.
-  Ayrıca Wi-Fi, ses, klavye düzeni (TR/EN), pil ve saat.
+  Ayrıca Wi-Fi, ses, klavye düzeni göstergesi (birden çok düzen, aşağıda), pil ve saat.
 * Başlat menüsü: arama, GlassAI uygulamaları, simgeleriyle **kurulu tüm uygulamalar**,
   kullanıcı kartı, kilitle / uyku / oturumu kapat / yeniden başlat / kapat
 * Üst arama çubuğu: uygulamalar, dosyalar, "AI'ya sor"
@@ -126,6 +126,26 @@ OpenCode, `llama-server` ve model git'te değildir. `npm run dist` bunları
 
 ---
 
+## Klavye düzenleri ve Windows programları
+
+**Klavye düzenleri.** Ayarlar → Klavye'de en fazla dört XKB düzeni seçilir
+(`/usr/share/X11/xkb/rules/evdev.lst`'teki her düzen ve varyant: Türkçe Q, Türkçe F,
+İngilizce (ABD), Almanca…) ve geçiş kısayolu belirlenir: Alt+Shift, Ctrl+Shift,
+Super+Boşluk, Caps Lock ya da iki Shift. Panel etkin düzeni gösterir; tıklayınca
+sıradakine geçer, sağ tık listeyi açar. Altta düz XKB (`setxkbmap`) çalışır; küçük bir
+izleyici (`glassai/xkbgroup.py`, ctypes ile libX11, ek paket yok) kısayolla geçişte
+göstergeyi ve ekran klavyesini günceller.
+
+**Windows programları (Wine).** deb `wine` ve `winetricks` paketlerini önerir, bu yüzden
+`apt install` onları da kurar (32-bit parçasıyla yaklaşık 1,5 GB; istemezseniz `apt install ./GlassAI-Desktop-0.7.0-amd64.deb wine- winetricks-`). *Windows Uygulamaları* uygulaması `.exe`/`.msi` dosyalarını
+çalıştırır, kurulan programları listeler (Başlat menüsünde de görünürler) ve Wine
+araçlarını açar: winecfg, program kaldırma, gezgin, regedit, görev yöneticisi, winetricks
+ve "hepsini durdur". Dosyalar'da bir `.exe`'ye çift tıklamak onu Wine ile açar. Wine
+yoksa uygulama kurmayı önerir (terminalde `sudo apt install wine winetricks` çalışır).
+Her Windows programı Wine'da çalışmaz; appdb.winehq.org'a bakın. 32-bit programlar için
+Wine'ın i386 parçası gerekir
+(`sudo dpkg --add-architecture i386 && sudo apt update && sudo apt install wine32`).
+
 ## Sistem araçları
 
 Aynı yazarın sekiz aracı GlassAI ile birlikte gelir. smyrna-pergamum'daki
@@ -156,7 +176,7 @@ servis durdurma, sürücü ayırma) **polkit** (`pkexec`) üzerinden yapılır. 
 ### Ubuntu / Debian (.deb, masaüstü oturumu için önerilir)
 
 ```bash
-sudo apt install ./GlassAI-Desktop-0.6.0-amd64.deb
+sudo apt install ./GlassAI-Desktop-0.7.0-amd64.deb
 ```
 
 Paket `openbox`, `picom`, `wmctrl`, `xdotool` ve `x11-utils` bağımlılıklarını da
@@ -171,8 +191,8 @@ kurar. **GlassAI** giriş oturumunu ve `glassai-desktop`, `glassai-session`,
 ### AppImage (kurmadan, mevcut masaüstünüzde deneyin)
 
 ```bash
-chmod +x GlassAI-Desktop-0.6.0-x86_64.AppImage
-./GlassAI-Desktop-0.6.0-x86_64.AppImage          # uygulama modu: normal pencereler olarak açılır
+chmod +x GlassAI-Desktop-0.7.0-x86_64.AppImage
+./GlassAI-Desktop-0.7.0-x86_64.AppImage          # uygulama modu: normal pencereler olarak açılır
 ```
 
 ### Yerel model

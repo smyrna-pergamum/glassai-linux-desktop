@@ -159,6 +159,7 @@
     ai: { title: "AI Asistan", icon: "bot", tile: "from-indigo-500 via-blue-500 to-cyan-400", color: "text-blue-400" },
     files: { title: "Dosyalar", icon: "folder", tile: "from-sky-400 to-blue-600", color: "text-amber-400" },
     agent: { title: "Sistem Ajanı", icon: "cpu", tile: "from-violet-500 to-fuchsia-600", color: "text-violet-300" },
+    windows: { title: "Windows Uygulamaları", icon: "app-window", tile: "from-sky-400 to-indigo-600", color: "text-sky-300" },
     notes: { title: "Notlar", icon: "sticky-note", tile: "from-amber-400 to-orange-500", color: "text-orange-400" },
     settings: { title: "Ayarlar", icon: "settings", tile: "from-slate-400 to-slate-600", color: "text-slate-300" },
   };

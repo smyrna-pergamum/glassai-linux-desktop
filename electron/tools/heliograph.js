@@ -271,8 +271,9 @@ async function state(ctx) {
   const { query, layout } = await readLayout();
   const s = loadSettings(ctx);
   // The language key cycles over the layouts the session has, plus tr/us/de.
-  const list = [...new Set([...(s.layouts.length ? s.layouts : []), ...query.layouts, "tr", "us", "de"])];
-  if (!s.layouts.length || list.length !== s.layouts.length) {
+  // With several session layouts (Settings → Klavye) only those are cycled.
+  const list = query.layouts.length > 1 ? query.layouts : [...new Set([...(s.layouts.length ? s.layouts : []), ...query.layouts, "tr", "us", "de"])];
+  if (query.layouts.length < 2 && (!s.layouts.length || list.length !== s.layouts.length)) {
     s.layouts = list;
     saveSettings(ctx, s);
   }
@@ -312,7 +313,7 @@ const commands = {
   next_layout: async (_a, ctx) => {
     const s = loadSettings(ctx);
     const q = parseQuery((await run("setxkbmap", ["-query"])).stdout);
-    const list = s.layouts.length ? s.layouts : [...new Set([...q.layouts, "tr", "us", "de"])];
+    const list = q.layouts.length > 1 ? q.layouts : s.layouts.length ? s.layouts : [...new Set([...q.layouts, "tr", "us", "de"])];
     const cur = q.layouts[0] || "us";
     const next = list[(list.indexOf(cur) + 1) % list.length] || list[0];
     let args;

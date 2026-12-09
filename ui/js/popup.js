@@ -52,6 +52,7 @@
     ["ai", "bot", "bg-blue-500/20 text-blue-400"],
     ["agent", "cpu", "bg-violet-500/20 text-violet-300"],
     ["notes", "sticky-note", "bg-orange-500/20 text-orange-400"],
+    ["windows", "app-window", "bg-sky-500/20 text-sky-300"],
     ["settings", "settings", "bg-slate-500/20 text-slate-300"],
   ];
 
@@ -218,7 +219,7 @@
       call("sys:network").catch(() => ({})),
       call("sys:volume").catch(() => ({ available: false })),
       call("sys:battery").catch(() => ({ present: false })),
-      call("sys:keyboard").catch(() => null),
+      call("kbd:state").catch(() => null),
     ]);
     const dark = G.settings.dark_theme !== false;
     const now = new Date();
@@ -241,9 +242,9 @@
             <div class="w-8 h-8 rounded-xl bg-emerald-500/25 text-emerald-300 flex items-center justify-center"><i data-lucide="${bat.charging ? "battery-charging" : "battery"}" class="w-4 h-4"></i></div>
             <div><div class="font-semibold text-white">Batarya</div><div class="text-[10px] text-slate-400">${bat.present ? `%${bat.percent}` : "AC güç"}</div></div>
           </div>
-          <button data-cmd='["sys:keyboard","${(kb || G.settings.lang) === "TR" ? "EN" : "TR"}"]' class="glass-panel-inner rounded-2xl p-3 flex items-center gap-2.5 text-left hover:bg-white/10">
+          <button data-cmd='${kb && kb.layouts.length > 1 ? '["kbd:next"]' : '["shell:open","settings",{"section":"keyboard"}]'}' class="glass-panel-inner rounded-2xl p-3 flex items-center gap-2.5 text-left hover:bg-white/10">
             <div class="w-8 h-8 rounded-xl bg-violet-500/25 text-violet-300 flex items-center justify-center"><i data-lucide="keyboard" class="w-4 h-4"></i></div>
-            <div><div class="font-semibold text-white">Klavye</div><div class="text-[10px] text-slate-400">${esc(kb || G.settings.lang || "TR")}</div></div>
+            <div class="min-w-0"><div class="font-semibold text-white">Klavye</div><div class="text-[10px] text-slate-400 truncate">${esc(kb && kb.active ? kb.active.name : "—")}</div></div>
           </button>
         </div>
         ${

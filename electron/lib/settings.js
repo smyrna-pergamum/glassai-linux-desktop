@@ -30,6 +30,10 @@ const DEFAULT_SETTINGS = {
   accent: "",
   display_name: "",
   lang: "TR",
+  // Keyboard layouts (XKB): empty = keep what the system set up.
+  keyboard: { layouts: [], toggle: "grp:alt_shift_toggle" },
+  // Windows programs through Wine
+  wine: { prefix: "" }, // empty = ~/.wine
   pinned: { files: true, browser: true, notes: false, settings: false, agent: true },
   window_geometry: {},
   assistant: {

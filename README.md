@@ -18,7 +18,7 @@ The UI matches the HTML prototypes in [`web-prototype/`](web-prototype/). It run
 on Electron, so CSS `backdrop-filter` and real glassmorphism work, and the
 **picom** compositor blurs whatever sits behind a window.
 
-> **Status 0.6.0.** The System Agent is now OpenCode with a built-in Qwen3 model (see below). **0.5.0:** Eight system tools were added. **0.4.0:** The shell was rewritten from GTK4 to Electron, because GTK CSS
+> **Status 0.7.0.** Several keyboard layouts at once, Windows programs through Wine, and tabs in the System Agent (each tab its own task, running side by side). **0.6.0:** The System Agent is now OpenCode with a built-in Qwen3 model (see below). **0.5.0:** Eight system tools were added. **0.4.0:** The shell was rewritten from GTK4 to Electron, because GTK CSS
 > cannot do `backdrop-filter`. The Python agent (policy, approvals, audit, tools)
 > stayed and is attached through a JSON-lines bridge. The window screenshots are real
 > captures of the application (`GLASSAI_SNAPSHOT`).
@@ -74,7 +74,7 @@ login screen (GDM / LightDM / SDDM)  →  "GlassAI" X11 session
 * Desktop layer with the prototype wallpaper (orbs + waves), shortcuts and a right-click menu
 * Dock panel: start button, AI orb, pinned GlassAI apps, **windows of all other apps**
   (grouped by application, with icons, minimise/restore, close), Wi-Fi, volume,
-  keyboard layout (TR/EN), battery, clock
+  keyboard layout indicator (several layouts, see below), battery, clock
 * Start menu: search, GlassAI apps, **all installed apps** (`.desktop` files with icons),
   user card, lock / sleep / log out / restart / shut down
 * Top search bar: apps, files, "ask the AI"
@@ -132,6 +132,25 @@ them into `vendor/` (`scripts/fetch-vendor.js`, versions and SHA-256 pinned).
 
 ---
 
+## Keyboard layouts and Windows programs
+
+**Keyboard layouts.** Settings → Klavye holds up to four XKB layouts (any layout and
+variant in `/usr/share/X11/xkb/rules/evdev.lst`, e.g. Turkish Q, Turkish F, English (US),
+German) and the switch shortcut: Alt+Shift, Ctrl+Shift, Super+Space, Caps Lock or both
+Shift keys. The panel shows the active layout; click it for the next one, right-click for
+the list. Underneath this is plain XKB (`setxkbmap`); a small watcher
+(`glassai/xkbgroup.py`, libX11 through ctypes, no extra packages) keeps the indicator and
+the on-screen keyboard in step when you switch with the shortcut.
+
+**Windows programs (Wine).** The deb recommends `wine` and `winetricks`, so
+`apt install` brings them in (about 1.5 GB with the 32-bit part; skip with `apt install ./GlassAI-Desktop-0.7.0-amd64.deb wine- winetricks-`). The *Windows Uygulamaları* app runs `.exe`/`.msi` files,
+lists the programs they installed (they also appear in the start menu), and opens Wine's
+tools: winecfg, uninstaller, explorer, regedit, task manager, winetricks and "stop all".
+Double-clicking an `.exe` in Files opens it in Wine. Without Wine, the app offers to
+install it (a terminal runs `sudo apt install wine winetricks`). Not every Windows
+program works in Wine; see appdb.winehq.org. 32-bit programs need the i386 part of Wine
+(`sudo dpkg --add-architecture i386 && sudo apt update && sudo apt install wine32`).
+
 ## System tools
 
 Eight tools from the same author ship with GlassAI. They are ports of the
@@ -162,7 +181,7 @@ first and written to the tool's audit log. The sources are in [`tools/`](tools/)
 ### Ubuntu / Debian (.deb, recommended for the desktop session)
 
 ```bash
-sudo apt install ./GlassAI-Desktop-0.6.0-amd64.deb
+sudo apt install ./GlassAI-Desktop-0.7.0-amd64.deb
 ```
 
 The package pulls in `openbox`, `picom`, `wmctrl`, `xdotool` and `x11-utils`. It
@@ -177,8 +196,8 @@ registers the **GlassAI** login session, `/usr/bin/glassai-desktop`,
 ### AppImage (try it without installing, inside your current desktop)
 
 ```bash
-chmod +x GlassAI-Desktop-0.6.0-x86_64.AppImage
-./GlassAI-Desktop-0.6.0-x86_64.AppImage          # app mode: opens as normal windows
+chmod +x GlassAI-Desktop-0.7.0-x86_64.AppImage
+./GlassAI-Desktop-0.7.0-x86_64.AppImage          # app mode: opens as normal windows
 ```
 
 ### A local model
