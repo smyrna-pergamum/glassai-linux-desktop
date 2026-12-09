@@ -125,6 +125,7 @@
   let kb = null; // kbd:state
   let catalog = null; // kbd:catalog
   let draftKb = null; // { layouts: [{layout, variant}], toggle }
+  let kbDirty = false; // the user edited the draft: keep it when the layout switches
 
   async function renderKeyboard() {
     try {
@@ -219,6 +220,12 @@
       layout();
       await render();
       document.addEventListener("glass:settings", () => !["agent", "keyboard"].includes(section) && render());
+      // the active layout changed (shortcut, panel): follow it unless the draft has edits
+      G.on("kbd:changed", () => {
+        if (kbDirty) return;
+        draftKb = null;
+        if (section === "keyboard") render();
+      });
       root.addEventListener("input", (e) => {
         if (e.target.id !== "kb-filter") return;
         const q = e.target.value.toLocaleLowerCase("tr");
@@ -236,7 +243,10 @@
       });
       root.addEventListener("change", (e) => {
         if (e.target.id === "kb-layout") return fillVariants();
-        if (e.target.id === "kb-toggle") draftKb.toggle = e.target.value;
+        if (e.target.id === "kb-toggle") {
+          draftKb.toggle = e.target.value;
+          kbDirty = true;
+        }
         if (e.target.id === "agent-model") call("agent:set-model", e.target.value).then(() => G.toast("Model seçildi", "ok"));
       });
       root.addEventListener("click", async (e) => {
@@ -249,25 +259,30 @@
         if (t("#kb-add")) {
           const l = { layout: $("#kb-layout").value, variant: $("#kb-variant").value };
           if (!draftKb.layouts.some((x) => x.layout === l.layout && x.variant === l.variant)) draftKb.layouts.push(l);
+          kbDirty = true;
           return render();
         }
         if ((b = t("[data-kb-del]"))) {
           draftKb.layouts.splice(Number(b.dataset.kbDel), 1);
+          kbDirty = true;
           return render();
         }
         if ((b = t("[data-kb-up]"))) {
           const i = Number(b.dataset.kbUp);
           [draftKb.layouts[i - 1], draftKb.layouts[i]] = [draftKb.layouts[i], draftKb.layouts[i - 1]];
+          kbDirty = true;
           return render();
         }
         if (t("#kb-reset")) {
           draftKb = null;
+          kbDirty = false;
           return render();
         }
         if (t("#kb-save")) {
           try {
             await call("kbd:apply", draftKb.layouts, draftKb.toggle);
             draftKb = null;
+            kbDirty = false;
             G.toast("Klavye düzenleri uygulandı", "ok");
           } catch (err) {
             G.toast(err.message, "error");

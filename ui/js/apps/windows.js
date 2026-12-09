@@ -42,7 +42,7 @@
         <div class="max-w-lg mx-auto mt-10 text-center space-y-4">
           <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-white">${G.icon("app-window", "w-8 h-8")}</div>
           <div class="text-lg font-semibold text-white">Wine kurulu değil</div>
-          <div class="text-xs text-slate-300 leading-relaxed">Windows programları (.exe, .msi) Linux'ta <strong>Wine</strong> ile çalışır. Wine açık kaynaklıdır ve dağıtımın kendi deposundan kurulur (yaklaşık 300–600 MB).</div>
+          <div class="text-xs text-slate-300 leading-relaxed">Windows programları (.exe, .msi) Linux'ta <strong>Wine</strong> ile çalışır. Wine açık kaynaklıdır ve dağıtımın kendi deposundan kurulur (32-bit desteğiyle birlikte yaklaşık 1–1,5 GB).</div>
           <button id="win-install" class="${btn("bg-blue-500/85 hover:bg-blue-500 text-white border-white/20 keep-white")}">${G.icon("download", "w-3.5 h-3.5 inline mr-1")} Wine'ı kur</button>
           <div class="text-[11px] text-slate-500">Bir terminal açılır ve <span class="font-mono">sudo apt install wine winetricks</span> çalışır. Bittiğinde bu pencere kendini yeniler.</div>
         </div>`;

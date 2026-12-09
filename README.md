@@ -25,6 +25,33 @@ on Electron, so CSS `backdrop-filter` and real glassmorphism work, and the
 
 ---
 
+## Download
+
+GlassAI comes in two forms. Both are on the [Releases page](https://github.com/smyrna-pergamum/glassai-linux-desktop/releases/latest).
+
+| | What you get | Files | For |
+|---|---|---|---|
+| **1. Ready system (ISO)** | Linux Mint 22.3 XFCE with GlassAI installed and set as the default session. It starts live from a USB stick, and Mint's installer puts it on the disk. | `GlassAI-Desktop-0.7.0-Mint-22.3-XFCE-amd64.iso.part0`, `.part1`, `.part2`, `.sha256`, `join-iso.cmd` / `join-iso.sh` (about 4 GB in total) | A new or spare PC, or a VM |
+| **2. Desktop only (.deb)** | The GlassAI desktop session for the Linux you already use (Ubuntu 24.04, Mint 22, Debian 12/13). You pick "GlassAI" on the login screen. | `GlassAI-Desktop-0.7.0-amd64.deb` (1.3 GB, the Qwen3 model included) | Your current system |
+
+**Ready system.** GitHub allows at most 2 GB per file, so the ISO is split into parts.
+Put the parts, the `.sha256` file and the join script in one folder, then run
+`join-iso.cmd` (Windows, double-click) or `sh join-iso.sh` (Linux, macOS). The script
+joins the parts and checks the checksum. Write the ISO to a USB stick with Rufus,
+balenaEtcher or Ventoy, and boot the PC from the stick. The live session opens GlassAI;
+to install it, open the Start menu and run **Install Linux Mint**. The live user is
+`mint` and has no password. Wine is not on the ISO: the Windows Programs app installs
+it when you need it.
+
+**Desktop only.** See [Install](#install).
+
+The ISO is built by [`.github/workflows/mint-iso.yml`](.github/workflows/mint-iso.yml)
+from the official Mint ISO (checksum checked) and the release's deb. To build it yourself:
+`sudo scripts/iso/build-mint-iso.sh linuxmint-22.3-xfce-64bit.iso GlassAI-Desktop-0.7.0-amd64.deb GlassAI.iso`
+(needs `xorriso`, `squashfs-tools` and about 25 GB of free space).
+
+---
+
 ## Screenshots
 
 | | |
@@ -299,8 +326,8 @@ claude mcp add glassai-governance -- glassai-agent mcp
 ## Roadmap
 
 * Wayland session (a wlroots compositor with blur instead of Openbox + picom)
-* Own distribution: the `.deb` plus session is ready to be pulled into a
-  `live-build` / Cubic image
+* Own distribution: the first step, a Linux Mint based ISO, is done
+  ([`scripts/iso`](scripts/iso)); next is an image with its own installer and branding
 
 ## License
 

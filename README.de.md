@@ -23,6 +23,33 @@ Glaseffekt. Der Compositor **picom** macht alles hinter einem Fenster unscharf.
 
 ---
 
+## Download
+
+GlassAI gibt es in zwei Formen. Beide liegen auf der [Release-Seite](https://github.com/smyrna-pergamum/glassai-linux-desktop/releases/latest).
+
+| | Was Sie bekommen | Dateien | Für |
+|---|---|---|---|
+| **1. Fertiges System (ISO)** | Linux Mint 22.3 XFCE mit installiertem GlassAI als Standardsitzung. Startet live vom USB-Stick; der Mint-Installer bringt es auf die Festplatte. | `GlassAI-Desktop-0.7.0-Mint-22.3-XFCE-amd64.iso.part0`, `.part1`, `.part2`, `.sha256`, `join-iso.cmd` / `join-iso.sh` (zusammen etwa 4 GB) | Ein neuer oder freier PC, oder eine VM |
+| **2. Nur der Desktop (.deb)** | Die GlassAI-Sitzung für das Linux, das Sie schon nutzen (Ubuntu 24.04, Mint 22, Debian 12/13). Auf dem Anmeldebildschirm „GlassAI“ wählen. | `GlassAI-Desktop-0.7.0-amd64.deb` (1,3 GB, mit Qwen3-Modell) | Ihr jetziges System |
+
+**Fertiges System.** GitHub erlaubt höchstens 2 GB pro Datei, deshalb ist die ISO in
+Teile geteilt. Teile, `.sha256`-Datei und Zusammenfüge-Skript in einen Ordner legen,
+dann `join-iso.cmd` (Windows, Doppelklick) oder `sh join-iso.sh` (Linux, macOS)
+ausführen. Das Skript fügt die Teile zusammen und prüft die Prüfsumme. Die ISO mit
+Rufus, balenaEtcher oder Ventoy auf einen USB-Stick schreiben und den PC davon starten.
+Die Live-Sitzung öffnet GlassAI; zum Installieren im Startmenü **Install Linux Mint**
+ausführen. Der Live-Benutzer heißt `mint` und hat kein Passwort. Wine ist nicht auf
+der ISO: Die App „Windows-Programme“ installiert es bei Bedarf.
+
+**Nur der Desktop.** Siehe [Installation](#installation).
+
+Die ISO baut [`.github/workflows/mint-iso.yml`](.github/workflows/mint-iso.yml) aus der
+offiziellen Mint-ISO (Prüfsumme geprüft) und dem deb des Releases. Selbst bauen:
+`sudo scripts/iso/build-mint-iso.sh linuxmint-22.3-xfce-64bit.iso GlassAI-Desktop-0.7.0-amd64.deb GlassAI.iso`
+(braucht `xorriso`, `squashfs-tools` und etwa 25 GB freien Platz).
+
+---
+
 ## Screenshots
 
 | | |

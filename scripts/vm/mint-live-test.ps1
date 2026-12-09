@@ -26,7 +26,10 @@ param(
   [ValidateSet("auto", "on", "off")][string]$Accel3D = "auto",
   # Wine (deb Recommends) pulls ~1.5 GB with its 32-bit part: more than a live
   # session (which runs in RAM) can hold.  Skipped unless -WithWine.
-  [switch]$WithWine
+  [switch]$WithWine,
+  # Virtual swap disk (GB) for PCs with little free RAM: the live system keeps
+  # everything in RAM, swap lets it page out.  0 = none.
+  [int]$SwapGB = 0
 )
 $ErrorActionPreference = "Stop"
 if ($Cpus -le 0) { $Cpus = [math]::Max(2, [math]::Min(8, [int]([Environment]::ProcessorCount / 2))) }
@@ -85,6 +88,18 @@ if ($hyperv -and $Accel3D -eq "on") {
 & $vbox modifyvm $Name --memory $MemoryMB --cpus $Cpus --vram 128 --graphicscontroller vmsvga `
   --accelerate-3d $Accel3D --nic1 nat --nat-localhostreachable1 on --mouse usbtablet --ioapic on --rtc-use-utc on 2>$null | Out-Null
 & $vbox storageattach $Name --storagectl "SATA" --port 1 --device 0 --type dvddrive --medium $Iso 2>$null | Out-Null
+$swapCmd = ""
+if ($SwapGB -gt 0) {
+  $vmDir = Split-Path -Parent ((& $vbox showvminfo $Name --machinereadable 2>$null | Select-String '^CfgFile=') -replace '.*="(.*)"', '$1')
+  $swapDisk = Join-Path $vmDir "swap.vdi"
+  & $vbox storageattach $Name --storagectl "SATA" --port 0 --device 0 --medium none 2>$null | Out-Null
+  if (Test-Path $swapDisk) { & $vbox closemedium disk $swapDisk --delete 2>$null | Out-Null }
+  & $vbox createmedium disk --filename $swapDisk --size ($SwapGB * 1024) --format VDI 2>$null | Out-Null
+  # attached after the live desktop is up (a disk present at boot starts the installer)
+  # half the disk holds /opt (GlassAI and the deb: a live session caps its
+  # writable space at half the RAM), the other half is swap
+  $swapCmd = "printf ',$([int]($SwapGB/2))G,L\n,,S\n' | sudo sfdisk -q /dev/sda && sudo mkfs.ext4 -q -F /dev/sda1 && sudo mkswap /dev/sda2 >/dev/null && sudo swapon /dev/sda2 && sudo mount /dev/sda1 /opt && sudo chmod 1777 /opt && DEB=/opt/glassai.deb || DEB=/tmp/glassai.deb; "
+}
 
 # 3. deb server (exits by itself after the VM has downloaded the deb) ------
 $busy = Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue
@@ -108,8 +123,13 @@ function Send-Enter { & $vbox controlvm $Name keyboardputscancode 1c 9c 2>$null 
 & $vbox controlvm $Name keyboardputscancode 1d 38 14 94 b8 9d 2>$null | Out-Null
 Start-Sleep -Seconds 6
 # the live ISO lists itself as a "cdrom:" apt source, which breaks apt-get update
-$cmd = "wget -q http://10.0.2.2:8765/$($deb.Name) -O /tmp/glassai.deb && sudo sed -i '/^deb cdrom:/d' /etc/apt/sources.list; sudo apt-get update -qq; " +
-       "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/glassai.deb$(if (-not $WithWine) { ' wine- winetricks-' }) && rm -f /tmp/glassai.deb && " +
+if ($SwapGB -gt 0) {
+  & $vbox storageattach $Name --storagectl "SATA" --port 0 --device 0 --type hdd --hotpluggable on --medium $swapDisk 2>$null | Out-Null
+  Write-Host "==> $SwapGB GB takas diski eklendi"
+  Start-Sleep -Seconds 5
+}
+$cmd = $swapCmd + "wget -q http://10.0.2.2:8765/$($deb.Name) -O `${DEB:-/tmp/glassai.deb} && sudo sed -i '/^deb cdrom:/d' /etc/apt/sources.list; sudo apt-get update -qq; " +
+       "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y `${DEB:-/tmp/glassai.deb}$(if (-not $WithWine) { ' wine- winetricks-' }) && rm -f `${DEB:-/tmp/glassai.deb} && " +
        "printf '[Seat:*]\nautologin-user=mint\nautologin-session=glassai\nuser-session=glassai\n' | sudo tee /etc/lightdm/lightdm.conf.d/90-glassai.conf && " +
        "sudo systemctl restart lightdm"
 Send-Text $cmd

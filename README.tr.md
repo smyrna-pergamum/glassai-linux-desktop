@@ -25,6 +25,34 @@ Pencerenin arkasındaki her şey **picom** compositor'ı ile bulanıklaştırıl
 
 ---
 
+## İndir
+
+GlassAI iki biçimde gelir. İkisi de [Sürümler sayfasında](https://github.com/smyrna-pergamum/glassai-linux-desktop/releases/latest).
+
+| | Ne alırsınız | Dosyalar | Kimin için |
+|---|---|---|---|
+| **1. Hazır sistem (ISO)** | GlassAI kurulu ve varsayılan oturum olarak ayarlı Linux Mint 22.3 XFCE. USB bellekten canlı açılır; Mint'in kurulum programıyla diske kurulur. | `GlassAI-Desktop-0.7.0-Mint-22.3-XFCE-amd64.iso.part0`, `.part1`, `.part2`, `.sha256`, `join-iso.cmd` / `join-iso.sh` (toplam yaklaşık 4 GB) | Yeni ya da boştaki bir bilgisayar, veya sanal makine |
+| **2. Yalnızca masaüstü (.deb)** | Zaten kullandığınız Linux için GlassAI masaüstü oturumu (Ubuntu 24.04, Mint 22, Debian 12/13). Giriş ekranında "GlassAI"yi seçersiniz. | `GlassAI-Desktop-0.7.0-amd64.deb` (1,3 GB, Qwen3 modeli dahil) | Mevcut sisteminiz |
+
+**Hazır sistem.** GitHub dosya başına en fazla 2 GB'a izin verdiği için ISO parçalara
+bölünmüştür. Parçaları, `.sha256` dosyasını ve birleştirme betiğini aynı klasöre koyun,
+sonra `join-iso.cmd` (Windows, çift tıklayın) ya da `sh join-iso.sh` (Linux, macOS)
+çalıştırın. Betik parçaları birleştirir ve sağlama toplamını denetler. ISO'yu Rufus,
+balenaEtcher ya da Ventoy ile bir USB belleğe yazın ve bilgisayarı bellekten başlatın.
+Canlı oturum GlassAI ile açılır; diske kurmak için Başlat menüsünden **Install Linux
+Mint**'i çalıştırın. Canlı oturumun kullanıcısı `mint`, parolası yoktur. Wine ISO'da
+yoktur: Windows Uygulamaları ihtiyaç duyduğunuzda kurar.
+
+**Yalnızca masaüstü.** Bkz. [Kurulum](#kurulum).
+
+ISO, resmî Mint ISO'sundan (sağlama toplamı denetlenir) ve sürümdeki deb'den
+[`.github/workflows/mint-iso.yml`](.github/workflows/mint-iso.yml) ile üretilir. Kendiniz
+üretmek için:
+`sudo scripts/iso/build-mint-iso.sh linuxmint-22.3-xfce-64bit.iso GlassAI-Desktop-0.7.0-amd64.deb GlassAI.iso`
+(`xorriso`, `squashfs-tools` ve yaklaşık 25 GB boş alan gerekir).
+
+---
+
 ## Ekran görüntüleri
 
 | | |
@@ -288,7 +316,8 @@ API anahtarları ve isteğe bağlı Hugging Face token'ı dahil tüm ayarlar
 ## Yol haritası
 
 * Wayland oturumu (Openbox + picom yerine blur destekli bir wlroots compositor'ı)
-* Kendi dağıtım: `.deb` paketi ve oturum, `live-build` / Cubic imajına eklenmeye hazır
+* Kendi dağıtım: ilk adım olan Linux Mint tabanlı ISO hazır
+  ([`scripts/iso`](scripts/iso)); sıradaki adım kendi kurulum programı ve markasıyla bir imaj
 
 ## Lisans
 
