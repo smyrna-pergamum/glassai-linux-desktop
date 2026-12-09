@@ -18,6 +18,7 @@ permissions:
 
 env:
   MINT_URL: https://mirrors.edge.kernel.org/linuxmint/stable/22.3/linuxmint-22.3-xfce-64bit.iso
+  MINT_URL2: https://mirror.rackspace.com/linuxmint/iso/stable/22.3/linuxmint-22.3-xfce-64bit.iso
   MINT_SHA256: 45a835b5dddaf40e84d776549e0b19b3fbd49673b6cc6434ebddbfcd217df776
   MINT_NAME: Mint-22.3-XFCE
 
@@ -44,7 +45,12 @@ jobs:
 
       - name: Linux Mint ISO
         run: |
-          curl -fL --retry 5 -o /mnt/w/mint.iso "$MINT_URL"
+          # mirrors drop long downloads now and then: resume, and try a second mirror
+          for url in "$MINT_URL" "$MINT_URL2" "$MINT_URL" "$MINT_URL2"; do
+            curl -fL --http1.1 --retry 3 --retry-all-errors -C - -o /mnt/w/mint.iso "$url" -s -S && break
+            echo "download stopped, resuming"
+            sleep 10
+          done
           echo "$MINT_SHA256  /mnt/w/mint.iso" | sha256sum -c -
 
       - name: GlassAI deb from the release
