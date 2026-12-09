@@ -17,7 +17,7 @@ Die Oberfläche entspricht den HTML-Prototypen in [`web-prototype/`](web-prototy
 Sie läuft auf Electron, daher funktionieren CSS-`backdrop-filter` und echter
 Glaseffekt. Der Compositor **picom** macht alles hinter einem Fenster unscharf.
 
-> **Stand 0.7.0.** Mehrere Tastaturbelegungen gleichzeitig, Windows-Programme über Wine und Tabs im Systemagenten (jeder Tab eine eigene Aufgabe). **0.6.0:** Der Systemagent ist jetzt OpenCode mit eingebautem Qwen3-Modell (siehe unten). **0.5.0:** Acht Systemwerkzeuge sind dazugekommen. **0.4.0:** Die Shell wurde von GTK4 auf Electron umgeschrieben, weil GTK-CSS
+> **Stand 0.7.1.** Zwei Downloads: eine fertige ISO auf Linux-Mint-Basis und das Desktop-deb (siehe Download). **0.7.0:** Mehrere Tastaturbelegungen gleichzeitig, Windows-Programme über Wine und Tabs im Systemagenten (jeder Tab eine eigene Aufgabe). **0.6.0:** Der Systemagent ist jetzt OpenCode mit eingebautem Qwen3-Modell (siehe unten). **0.5.0:** Acht Systemwerkzeuge sind dazugekommen. **0.4.0:** Die Shell wurde von GTK4 auf Electron umgeschrieben, weil GTK-CSS
 > kein `backdrop-filter` kann. Der Python-Agent (Richtlinie, Freigaben, Audit,
 > Werkzeuge) bleibt erhalten und ist über eine JSON-Lines-Brücke angebunden.
 
@@ -29,15 +29,15 @@ GlassAI gibt es in zwei Formen. Beide liegen auf der [Release-Seite](https://git
 
 | | Was Sie bekommen | Dateien | Für |
 |---|---|---|---|
-| **1. Fertiges System (ISO)** | Linux Mint 22.3 XFCE mit installiertem GlassAI als Standardsitzung. Startet live vom USB-Stick; der Mint-Installer bringt es auf die Festplatte. | `GlassAI-Desktop-0.7.0-Mint-22.3-XFCE-amd64.iso.part0`, `.part1`, `.part2`, `.sha256`, `join-iso.cmd` / `join-iso.sh` (zusammen etwa 4 GB) | Ein neuer oder freier PC, oder eine VM |
-| **2. Nur der Desktop (.deb)** | Die GlassAI-Sitzung für das Linux, das Sie schon nutzen (Ubuntu 24.04, Mint 22, Debian 12/13). Auf dem Anmeldebildschirm „GlassAI“ wählen. | `GlassAI-Desktop-0.7.0-amd64.deb` (1,3 GB, mit Qwen3-Modell) | Ihr jetziges System |
+| **1. Fertiges System (ISO)** | Linux Mint 22.3 XFCE mit installiertem GlassAI als Standardsitzung. Startet live vom USB-Stick; der Mint-Installer bringt es auf die Festplatte. | `GlassAI-Desktop-0.7.1-Mint-22.3-XFCE-amd64.iso.part0`, `.part1`, `.part2`, `.sha256`, `join-iso.cmd` / `join-iso.sh` (zusammen etwa 4 GB) | Ein neuer oder freier PC, oder eine VM |
+| **2. Nur der Desktop (.deb)** | Die GlassAI-Sitzung für das Linux, das Sie schon nutzen (Ubuntu 24.04, Mint 22, Debian 12/13). Auf dem Anmeldebildschirm „GlassAI“ wählen. | `GlassAI-Desktop-0.7.1-amd64.deb` (1,3 GB, mit Qwen3-Modell) | Ihr jetziges System |
 
 **Fertiges System.** GitHub erlaubt höchstens 2 GB pro Datei, deshalb ist die ISO in
 Teile geteilt. Teile, `.sha256`-Datei und Zusammenfüge-Skript in einen Ordner legen,
 dann `join-iso.cmd` (Windows, Doppelklick) oder `sh join-iso.sh` (Linux, macOS)
 ausführen. Das Skript fügt die Teile zusammen und prüft die Prüfsumme. Die ISO mit
 Rufus, balenaEtcher oder Ventoy auf einen USB-Stick schreiben und den PC davon starten.
-Die Live-Sitzung öffnet GlassAI; zum Installieren im Startmenü **Install Linux Mint**
+Die Live-Sitzung öffnet GlassAI; zum Installieren im Startmenü **Install GlassAI Desktop**
 ausführen. Der Live-Benutzer heißt `mint` und hat kein Passwort. Wine ist nicht auf
 der ISO: Die App „Windows-Programme“ installiert es bei Bedarf.
 
@@ -45,7 +45,7 @@ der ISO: Die App „Windows-Programme“ installiert es bei Bedarf.
 
 Die ISO baut [`.github/workflows/mint-iso.yml`](.github/workflows/mint-iso.yml) aus der
 offiziellen Mint-ISO (Prüfsumme geprüft) und dem deb des Releases. Selbst bauen:
-`sudo scripts/iso/build-mint-iso.sh linuxmint-22.3-xfce-64bit.iso GlassAI-Desktop-0.7.0-amd64.deb GlassAI.iso`
+`sudo scripts/iso/build-mint-iso.sh linuxmint-22.3-xfce-64bit.iso GlassAI-Desktop-0.7.1-amd64.deb GlassAI.iso`
 (braucht `xorriso`, `squashfs-tools` und etwa 25 GB freien Platz).
 
 ---
@@ -135,7 +135,7 @@ Rechtsklick öffnet die Liste. Darunter arbeitet XKB (`setxkbmap`); ein kleiner 
 (`glassai/xkbgroup.py`, libX11 über ctypes) hält Anzeige und Bildschirmtastatur aktuell.
 
 **Windows-Programme (Wine).** Das deb empfiehlt `wine` und `winetricks`, `apt install`
-installiert sie mit (mit 32-Bit-Teil etwa 1,5 GB; ohne: `apt install ./GlassAI-Desktop-0.7.0-amd64.deb wine- winetricks-`). Die App *Windows Uygulamaları* startet `.exe`/`.msi`-Dateien, listet
+installiert sie mit (mit 32-Bit-Teil etwa 1,5 GB; ohne: `apt install ./GlassAI-Desktop-0.7.1-amd64.deb wine- winetricks-`). Die App *Windows Uygulamaları* startet `.exe`/`.msi`-Dateien, listet
 die installierten Programme (auch im Startmenü) und öffnet die Wine-Werkzeuge (winecfg,
 Deinstallation, Explorer, regedit, Taskmanager, winetricks, „alle beenden“). Ein
 Doppelklick auf eine `.exe` in Dateien öffnet sie in Wine. Nicht jedes Programm läuft
@@ -169,13 +169,13 @@ im Audit-Log des Werkzeugs festgehalten. Die Quellen liegen in [`tools/`](tools/
 ## Installation
 
 ```bash
-sudo apt install ./GlassAI-Desktop-0.7.0-amd64.deb
+sudo apt install ./GlassAI-Desktop-0.7.1-amd64.deb
 ```
 
 **Abmelden → Benutzer anklicken → Zahnrad unten rechts → „GlassAI“ → anmelden.**
 
 Ohne Installation (App-Modus in der aktuellen Sitzung):
-`./GlassAI-Desktop-0.7.0-x86_64.AppImage`
+`./GlassAI-Desktop-0.7.1-x86_64.AppImage`
 
 Lokales Modell: `curl -fsSL https://ollama.com/install.sh | sh`, dann
 **KI-Assistent → Modeller → İndir → Kullan**.

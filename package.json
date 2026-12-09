@@ -1,7 +1,7 @@
 {
   "name": "glassai-desktop",
   "productName": "GlassAI Desktop",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Glassmorphism desktop shell for Linux with a local AI assistant and a governed OS agent",
   "homepage": "https://github.com/smyrna-pergamum/glassai-linux-desktop",
   "license": "MIT",

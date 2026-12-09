@@ -308,18 +308,27 @@ function resolveIcon(name) {
   return found;
 }
 
-// Exec field codes (%f %u %F %U %i %c %k ...) are dropped; quoting follows the spec.
+// Exec field codes (%f %u %F %U %i %c %k ...) are dropped; quoting follows the
+// spec, plus single quotes as GLib's launcher accepts them (e.g. Mint's
+// installer: sh -c 'WEBKIT_DISABLE_COMPOSITING_MODE=1 ubiquity gtk_ui').
 function execArgv(exec) {
   const args = [];
   let cur = "";
   let quoted = false;
+  let single = false;
   let has = false;
   for (let i = 0; i < exec.length; i++) {
     const ch = exec[i];
-    if (quoted) {
+    if (single) {
+      if (ch === "'") single = false;
+      else cur += ch;
+    } else if (quoted) {
       if (ch === "\\" && i + 1 < exec.length) cur += exec[++i];
       else if (ch === '"') quoted = false;
       else cur += ch;
+    } else if (ch === "'") {
+      single = true;
+      has = true;
     } else if (ch === '"') {
       quoted = true;
       has = true;

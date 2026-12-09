@@ -18,7 +18,7 @@ Arayüz [`web-prototype/`](web-prototype/) içindeki HTML prototiplerle aynıdı
 Electron üzerinde çalıştığı için CSS `backdrop-filter` ve gerçek cam efekti çalışır.
 Pencerenin arkasındaki her şey **picom** compositor'ı ile bulanıklaştırılır.
 
-> **Durum 0.7.0.** Aynı anda birden çok klavye düzeni, Wine ile Windows programları ve Sistem Ajanı'nda sekmeler (her sekme ayrı görev, yan yana çalışır). **0.6.0:** Sistem Ajanı artık yerleşik Qwen3 modeliyle çalışan OpenCode (aşağıda). **0.5.0:** Sekiz sistem aracı eklendi. **0.4.0:** Kabuk GTK4'ten Electron'a yeniden yazıldı, çünkü GTK CSS
+> **Durum 0.7.1.** İki indirme: Linux Mint tabanlı hazır ISO ve yalnızca masaüstü deb (bkz. İndir). **0.7.0:** Aynı anda birden çok klavye düzeni, Wine ile Windows programları ve Sistem Ajanı'nda sekmeler (her sekme ayrı görev, yan yana çalışır). **0.6.0:** Sistem Ajanı artık yerleşik Qwen3 modeliyle çalışan OpenCode (aşağıda). **0.5.0:** Sekiz sistem aracı eklendi. **0.4.0:** Kabuk GTK4'ten Electron'a yeniden yazıldı, çünkü GTK CSS
 > `backdrop-filter` desteklemiyor. Python ajanı (politika, onay, denetim, araçlar)
 > korundu ve JSON-lines köprüsüyle bağlandı. Pencere görüntüleri uygulamanın gerçek
 > ekran görüntüleridir (`GLASSAI_SNAPSHOT`).
@@ -31,16 +31,16 @@ GlassAI iki biçimde gelir. İkisi de [Sürümler sayfasında](https://github.co
 
 | | Ne alırsınız | Dosyalar | Kimin için |
 |---|---|---|---|
-| **1. Hazır sistem (ISO)** | GlassAI kurulu ve varsayılan oturum olarak ayarlı Linux Mint 22.3 XFCE. USB bellekten canlı açılır; Mint'in kurulum programıyla diske kurulur. | `GlassAI-Desktop-0.7.0-Mint-22.3-XFCE-amd64.iso.part0`, `.part1`, `.part2`, `.sha256`, `join-iso.cmd` / `join-iso.sh` (toplam yaklaşık 4 GB) | Yeni ya da boştaki bir bilgisayar, veya sanal makine |
-| **2. Yalnızca masaüstü (.deb)** | Zaten kullandığınız Linux için GlassAI masaüstü oturumu (Ubuntu 24.04, Mint 22, Debian 12/13). Giriş ekranında "GlassAI"yi seçersiniz. | `GlassAI-Desktop-0.7.0-amd64.deb` (1,3 GB, Qwen3 modeli dahil) | Mevcut sisteminiz |
+| **1. Hazır sistem (ISO)** | GlassAI kurulu ve varsayılan oturum olarak ayarlı Linux Mint 22.3 XFCE. USB bellekten canlı açılır; Mint'in kurulum programıyla diske kurulur. | `GlassAI-Desktop-0.7.1-Mint-22.3-XFCE-amd64.iso.part0`, `.part1`, `.part2`, `.sha256`, `join-iso.cmd` / `join-iso.sh` (toplam yaklaşık 4 GB) | Yeni ya da boştaki bir bilgisayar, veya sanal makine |
+| **2. Yalnızca masaüstü (.deb)** | Zaten kullandığınız Linux için GlassAI masaüstü oturumu (Ubuntu 24.04, Mint 22, Debian 12/13). Giriş ekranında "GlassAI"yi seçersiniz. | `GlassAI-Desktop-0.7.1-amd64.deb` (1,3 GB, Qwen3 modeli dahil) | Mevcut sisteminiz |
 
 **Hazır sistem.** GitHub dosya başına en fazla 2 GB'a izin verdiği için ISO parçalara
 bölünmüştür. Parçaları, `.sha256` dosyasını ve birleştirme betiğini aynı klasöre koyun,
 sonra `join-iso.cmd` (Windows, çift tıklayın) ya da `sh join-iso.sh` (Linux, macOS)
 çalıştırın. Betik parçaları birleştirir ve sağlama toplamını denetler. ISO'yu Rufus,
 balenaEtcher ya da Ventoy ile bir USB belleğe yazın ve bilgisayarı bellekten başlatın.
-Canlı oturum GlassAI ile açılır; diske kurmak için Başlat menüsünden **Install Linux
-Mint**'i çalıştırın. Canlı oturumun kullanıcısı `mint`, parolası yoktur. Wine ISO'da
+Canlı oturum GlassAI ile açılır; diske kurmak için Başlat menüsünden **GlassAI Desktop
+Kurulumu** uygulamasını çalıştırın. Canlı oturumun kullanıcısı `mint`, parolası yoktur. Wine ISO'da
 yoktur: Windows Uygulamaları ihtiyaç duyduğunuzda kurar.
 
 **Yalnızca masaüstü.** Bkz. [Kurulum](#kurulum).
@@ -48,7 +48,7 @@ yoktur: Windows Uygulamaları ihtiyaç duyduğunuzda kurar.
 ISO, resmî Mint ISO'sundan (sağlama toplamı denetlenir) ve sürümdeki deb'den
 [`.github/workflows/mint-iso.yml`](.github/workflows/mint-iso.yml) ile üretilir. Kendiniz
 üretmek için:
-`sudo scripts/iso/build-mint-iso.sh linuxmint-22.3-xfce-64bit.iso GlassAI-Desktop-0.7.0-amd64.deb GlassAI.iso`
+`sudo scripts/iso/build-mint-iso.sh linuxmint-22.3-xfce-64bit.iso GlassAI-Desktop-0.7.1-amd64.deb GlassAI.iso`
 (`xorriso`, `squashfs-tools` ve yaklaşık 25 GB boş alan gerekir).
 
 ---
@@ -165,7 +165,7 @@ izleyici (`glassai/xkbgroup.py`, ctypes ile libX11, ek paket yok) kısayolla ge�
 göstergeyi ve ekran klavyesini günceller.
 
 **Windows programları (Wine).** deb `wine` ve `winetricks` paketlerini önerir, bu yüzden
-`apt install` onları da kurar (32-bit parçasıyla yaklaşık 1,5 GB; istemezseniz `apt install ./GlassAI-Desktop-0.7.0-amd64.deb wine- winetricks-`). *Windows Uygulamaları* uygulaması `.exe`/`.msi` dosyalarını
+`apt install` onları da kurar (32-bit parçasıyla yaklaşık 1,5 GB; istemezseniz `apt install ./GlassAI-Desktop-0.7.1-amd64.deb wine- winetricks-`). *Windows Uygulamaları* uygulaması `.exe`/`.msi` dosyalarını
 çalıştırır, kurulan programları listeler (Başlat menüsünde de görünürler) ve Wine
 araçlarını açar: winecfg, program kaldırma, gezgin, regedit, görev yöneticisi, winetricks
 ve "hepsini durdur". Dosyalar'da bir `.exe`'ye çift tıklamak onu Wine ile açar. Wine
@@ -204,7 +204,7 @@ servis durdurma, sürücü ayırma) **polkit** (`pkexec`) üzerinden yapılır. 
 ### Ubuntu / Debian (.deb, masaüstü oturumu için önerilir)
 
 ```bash
-sudo apt install ./GlassAI-Desktop-0.7.0-amd64.deb
+sudo apt install ./GlassAI-Desktop-0.7.1-amd64.deb
 ```
 
 Paket `openbox`, `picom`, `wmctrl`, `xdotool` ve `x11-utils` bağımlılıklarını da
@@ -219,8 +219,8 @@ kurar. **GlassAI** giriş oturumunu ve `glassai-desktop`, `glassai-session`,
 ### AppImage (kurmadan, mevcut masaüstünüzde deneyin)
 
 ```bash
-chmod +x GlassAI-Desktop-0.7.0-x86_64.AppImage
-./GlassAI-Desktop-0.7.0-x86_64.AppImage          # uygulama modu: normal pencereler olarak açılır
+chmod +x GlassAI-Desktop-0.7.1-x86_64.AppImage
+./GlassAI-Desktop-0.7.1-x86_64.AppImage          # uygulama modu: normal pencereler olarak açılır
 ```
 
 ### Yerel model

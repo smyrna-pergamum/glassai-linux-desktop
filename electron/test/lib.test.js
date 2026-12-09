@@ -76,6 +76,12 @@ test("execArgv strips field codes and keeps quoted arguments", () => {
   assert.deepEqual(system.execArgv("env A=1 foo %%"), ["env", "A=1", "foo", "%"]);
 });
 
+test("execArgv keeps single-quoted arguments whole (Mint installer)", () => {
+  const exec = "sudo --preserve-env=DBUS_SESSION_BUS_ADDRESS,GTK_THEME sh -c 'WEBKIT_DISABLE_COMPOSITING_MODE=1 ubiquity gtk_ui'";
+  assert.deepEqual(system.execArgv(exec), ["sudo", "--preserve-env=DBUS_SESSION_BUS_ADDRESS,GTK_THEME", "sh", "-c", "WEBKIT_DISABLE_COMPOSITING_MODE=1 ubiquity gtk_ui"]);
+  assert.deepEqual(system.execArgv(`sh -c 'echo "hi"' x`), ["sh", "-c", 'echo "hi"', "x"]);
+});
+
 test("splitThinking separates <think> blocks", () => {
   assert.deepEqual(ai.splitThinking("<think>plan</think>Cevap"), { thinking: "plan", answer: "Cevap" });
   assert.deepEqual(ai.splitThinking("Sadece cevap"), { thinking: "", answer: "Sadece cevap" });
