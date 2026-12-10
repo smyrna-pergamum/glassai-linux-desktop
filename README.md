@@ -34,6 +34,10 @@ GlassAI comes in two forms. Both are on the [Releases page](https://github.com/s
 | **1. Ready system (ISO)** | Linux Mint 22.3 XFCE with GlassAI installed and set as the default session. It starts live from a USB stick, and Mint's installer puts it on the disk. | `GlassAI-Desktop-0.7.1-Mint-22.3-XFCE-amd64.iso.part0`, `.part1`, `.part2`, `.sha256`, `join-iso.cmd` / `join-iso.sh` (about 4 GB in total) | A new or spare PC, or a VM |
 | **2. Desktop only (.deb)** | The GlassAI desktop session for the Linux you already use (Ubuntu 24.04, Mint 22, Debian 12/13). You pick "GlassAI" on the login screen. | `GlassAI-Desktop-0.7.1-amd64.deb` (1.3 GB, the Qwen3 model included) | Your current system |
 
+**Ready system as one file.** The whole ISO in one download (4.15 GB):
+[GlassAI-Desktop-0.7.1-Mint-22.3-XFCE-amd64.iso](https://huggingface.co/datasets/DavidSAkbulut/glassai-desktop/resolve/main/GlassAI-Desktop-0.7.1-Mint-22.3-XFCE-amd64.iso) on [Hugging Face](https://huggingface.co/datasets/DavidSAkbulut/glassai-desktop).
+The SHA-256 is on that page and in the release's `.sha256` file.
+
 **Ready system.** GitHub allows at most 2 GB per file, so the ISO is split into parts.
 Put the parts, the `.sha256` file and the join script in one folder, then run
 `join-iso.cmd` (Windows, double-click) or `sh join-iso.sh` (Linux, macOS). The script

@@ -34,6 +34,10 @@ GlassAI iki biçimde gelir. İkisi de [Sürümler sayfasında](https://github.co
 | **1. Hazır sistem (ISO)** | GlassAI kurulu ve varsayılan oturum olarak ayarlı Linux Mint 22.3 XFCE. USB bellekten canlı açılır; Mint'in kurulum programıyla diske kurulur. | `GlassAI-Desktop-0.7.1-Mint-22.3-XFCE-amd64.iso.part0`, `.part1`, `.part2`, `.sha256`, `join-iso.cmd` / `join-iso.sh` (toplam yaklaşık 4 GB) | Yeni ya da boştaki bir bilgisayar, veya sanal makine |
 | **2. Yalnızca masaüstü (.deb)** | Zaten kullandığınız Linux için GlassAI masaüstü oturumu (Ubuntu 24.04, Mint 22, Debian 12/13). Giriş ekranında "GlassAI"yi seçersiniz. | `GlassAI-Desktop-0.7.1-amd64.deb` (1,3 GB, Qwen3 modeli dahil) | Mevcut sisteminiz |
 
+**Hazır sistem tek dosya.** ISO'nun tamamı tek indirmede (4,15 GB):
+[Hugging Face](https://huggingface.co/datasets/DavidSAkbulut/glassai-desktop) üzerinde [GlassAI-Desktop-0.7.1-Mint-22.3-XFCE-amd64.iso](https://huggingface.co/datasets/DavidSAkbulut/glassai-desktop/resolve/main/GlassAI-Desktop-0.7.1-Mint-22.3-XFCE-amd64.iso).
+SHA-256 değeri o sayfada ve sürümdeki `.sha256` dosyasında.
+
 **Hazır sistem.** GitHub dosya başına en fazla 2 GB'a izin verdiği için ISO parçalara
 bölünmüştür. Parçaları, `.sha256` dosyasını ve birleştirme betiğini aynı klasöre koyun,
 sonra `join-iso.cmd` (Windows, çift tıklayın) ya da `sh join-iso.sh` (Linux, macOS)
